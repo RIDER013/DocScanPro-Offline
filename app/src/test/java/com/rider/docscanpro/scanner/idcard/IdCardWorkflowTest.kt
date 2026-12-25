@@ -5,9 +5,11 @@ import com.rider.docscanpro.scanner.capture.*
 import org.junit.Assert.*
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.junit.Test
 
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class IdCardWorkflowTest {
     @Test fun frontAndBackCompletePair() {
         val bitmap=Bitmap.createBitmap(2,2,Bitmap.Config.ARGB_8888)
