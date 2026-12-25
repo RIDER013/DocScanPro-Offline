@@ -56,6 +56,8 @@ dependencies {
     implementation("androidx.camera:camera-camera2:$cameraX")
     implementation("androidx.camera:camera-lifecycle:$cameraX")
     implementation("androidx.camera:camera-view:$cameraX")
+    // CameraX exposes ListenableFuture in its public API.
+    implementation("com.google.guava:listenablefuture:1.0")
 
     // Bundled on-device OCR models (available without a first-run model download).
     implementation("com.google.mlkit:text-recognition:16.0.1")
@@ -67,7 +69,7 @@ dependencies {
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
 
     // AdMob test integration with GDPR/UMP consent management.
-    implementation("com.google.android.gms:play-services-ads:25.5.0")
+    implementation("com.google.android.gms:play-services-ads:25.6.0")
     implementation("com.google.android.ump:user-messaging-platform:4.0.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
