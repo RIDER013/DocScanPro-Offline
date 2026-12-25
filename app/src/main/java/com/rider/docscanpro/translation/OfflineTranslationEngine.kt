@@ -27,14 +27,14 @@ class OfflineTranslationEngine : AutoCloseable {
             onFailure(IllegalArgumentException("There is no OCR text to translate."))
             return
         }
-        if (activePair != source to target) {
+        if (activePair != Pair(source, target)) {
             translator?.close()
             val options = TranslatorOptions.Builder()
                 .setSourceLanguage(source.mlKitCode)
                 .setTargetLanguage(target.mlKitCode)
                 .build()
             translator = Translation.getClient(options)
-            activePair = source to target
+            activePair = Pair(source, target)
         }
         val current = translator ?: run {
             onFailure(IllegalStateException("Translation engine is unavailable."))
