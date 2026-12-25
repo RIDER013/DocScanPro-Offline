@@ -2,8 +2,11 @@ package com.rider.docscanpro.scanner.capture
 
 import android.graphics.Bitmap
 import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
 class MultiPageScanSessionTest {
     private fun page(id:Long)=ScanPage(id,Bitmap.createBitmap(2,2,Bitmap.Config.ARGB_8888))
     @Test fun addMoveAndRemovePages() {
