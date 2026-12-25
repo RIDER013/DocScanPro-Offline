@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.rider.docscanpro.ads.AdMobConsentBanner
+import com.rider.docscanpro.pdf.PdfToolkitScreen
 import com.rider.docscanpro.scanner.capture.*
 import com.rider.docscanpro.scanner.edge.LocalEdgeAnalyzer
 import com.rider.docscanpro.scanner.filters.*
@@ -60,10 +62,15 @@ class MainActivity : ComponentActivity() {
 
 @Composable private fun DocScanApp() {
     var scanning by remember { mutableStateOf(false) }
-    if (scanning) ScannerScreen { scanning = false } else HomeScreen { scanning = true }
+    var pdfTools by remember { mutableStateOf(false) }
+    when {
+        scanning -> ScannerScreen { scanning = false }
+        pdfTools -> PdfToolkitScreen { pdfTools = false }
+        else -> HomeScreen(onScan = { scanning = true }, onPdfTools = { pdfTools = true })
+    }
 }
 
-@Composable private fun HomeScreen(onScan: () -> Unit) {
+@Composable private fun HomeScreen(onScan: () -> Unit, onPdfTools: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Spacer(Modifier.height(12.dp)); Text("DocScanPro", style = MaterialTheme.typography.headlineLarge, color = Ink)
         Text("Your private document workspace", style = MaterialTheme.typography.bodyLarge)
@@ -80,7 +87,9 @@ class MainActivity : ComponentActivity() {
             ToolCard("PDF tools", "PDF export milestone", Icons.Default.PictureAsPdf, Modifier.weight(1f))
         }
         ToolCard("My documents", "Local document library", Icons.Default.FolderOpen, Modifier.fillMaxWidth())
-        Spacer(Modifier.weight(1f)); Text("Offline-first • Files stay on this device", style = MaterialTheme.typography.bodySmall)
+        Button(onClick = onPdfTools, modifier = Modifier.fillMaxWidth()) { Text("Open PDF Toolkit") }
+        AdMobConsentBanner()
+        Spacer(Modifier.weight(1f)); Text("Offline-first • Documents stay on this device", style = MaterialTheme.typography.bodySmall)
     }
 }
 
