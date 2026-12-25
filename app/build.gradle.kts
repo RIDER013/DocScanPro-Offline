@@ -63,6 +63,14 @@ dependencies {
     // Translation runs offline after the selected language pair is downloaded once.
     implementation("com.google.mlkit:translate:17.0.3")
 
+    // Local PDF create/edit/merge operations.
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+
+    // AdMob test integration with GDPR/UMP consent management.
+    implementation("com.google.android.gms:play-services-ads:25.5.0")
+    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
 
