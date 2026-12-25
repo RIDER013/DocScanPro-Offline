@@ -3,8 +3,11 @@ package com.rider.docscanpro.scanner.idcard
 import android.graphics.Bitmap
 import com.rider.docscanpro.scanner.capture.*
 import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
 class IdCardWorkflowTest {
     @Test fun frontAndBackCompletePair() {
         val bitmap=Bitmap.createBitmap(2,2,Bitmap.Config.ARGB_8888)
