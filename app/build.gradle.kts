@@ -30,7 +30,7 @@ android {
         jvmTarget = "17"
     }
 
-    packaging {
+    testOptions {\n        unitTests.isIncludeAndroidResources = true\n    }\n\n    packaging {
         jniLibs {
             useLegacyPackaging = false
         }
