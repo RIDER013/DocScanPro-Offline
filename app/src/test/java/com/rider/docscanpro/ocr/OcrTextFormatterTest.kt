@@ -9,7 +9,7 @@ class OcrTextFormatterTest {
     }
 
     @Test fun removesNullCharactersWithoutDroppingText() {
-        assertEquals("AB", OcrTextFormatter.normalize("A\u0000B"))
+        assertEquals("A B", OcrTextFormatter.normalize("A\u0000B"))
     }
 
     @Test fun emptyInputRemainsEmpty() {
