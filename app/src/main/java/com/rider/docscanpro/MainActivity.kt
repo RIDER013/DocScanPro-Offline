@@ -40,6 +40,10 @@ import com.rider.docscanpro.scanner.capture.*
 import com.rider.docscanpro.scanner.edge.LocalEdgeAnalyzer
 import com.rider.docscanpro.scanner.filters.*
 import com.rider.docscanpro.scanner.idcard.IdCardWorkflow
+import com.rider.docscanpro.ocr.OcrScript
+import com.rider.docscanpro.ocr.OnDeviceOcrEngine
+import com.rider.docscanpro.translation.OfflineTranslationEngine
+import com.rider.docscanpro.translation.TranslationLanguage
 import com.rider.docscanpro.ui.theme.DocScanProTheme
 import com.rider.docscanpro.ui.theme.Ink
 import com.rider.docscanpro.ui.theme.SurfaceSoft
@@ -91,6 +95,14 @@ class MainActivity : ComponentActivity() {
     val session = remember { MultiPageScanSession() }
     val pages = remember { mutableStateListOf<ScanPage>() }
     val idWorkflow = remember { IdCardWorkflow() }
+    val ocrEngine = remember { OnDeviceOcrEngine() }
+    val translationEngine = remember { OfflineTranslationEngine() }
+    var ocrScript by remember { mutableStateOf(OcrScript.LATIN) }
+    var ocrText by remember { mutableStateOf("") }
+    var translatedText by remember { mutableStateOf("") }
+    DisposableEffect(ocrEngine, translationEngine) {
+        onDispose { ocrEngine.close(); translationEngine.close() }
+    }
     var idMode by remember { mutableStateOf(false) }
     var side by remember { mutableStateOf(IdCardSide.FRONT) }
     var status by remember { mutableStateOf("Ready to scan") }
@@ -122,6 +134,51 @@ class MainActivity : ComponentActivity() {
                     val edited = Bitmap.createBitmap(bitmap.width,bitmap.height,Bitmap.Config.ARGB_8888); edited.setPixels(result,0,bitmap.width,0,0,bitmap.width,bitmap.height)
                     latest = edited; val old = pages.lastOrNull(); if (old != null) { session.remove(old.id); session.add(old.copy(original=edited,filter=filter)); pages.clear(); pages.addAll(session.pages) }
                 }) { Text(filter.name.replace("_"," "), style = MaterialTheme.typography.labelSmall) } }
+            }
+        }
+        latest?.let { bitmap ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedButton(onClick = { ocrScript = OcrScript.LATIN }) { Text("Latin OCR") }
+                OutlinedButton(onClick = { ocrScript = OcrScript.DEVANAGARI }) { Text("Hindi OCR") }
+                Button(onClick = {
+                    status = "Recognizing text offline…"
+                    translatedText = ""
+                    ocrEngine.recognize(bitmap, ocrScript,
+                        onSuccess = { result -> ocrText = result; status = if (result.isBlank()) "No text found" else "Offline OCR complete" },
+                        onFailure = { error -> status = "OCR failed: " + (error.message ?: "Unknown error") }
+                    )
+                }) { Text("Run OCR") }
+            }
+        }
+        if (ocrText.isNotBlank()) {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Recognized text", style = MaterialTheme.typography.titleSmall)
+                    Text(ocrText.take(1200), style = MaterialTheme.typography.bodySmall)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Button(onClick = {
+                            status = "Preparing English → Hindi offline model…"
+                            translationEngine.translate(ocrText, TranslationLanguage.ENGLISH, TranslationLanguage.HINDI,
+                                onStatus = { status = it },
+                                onSuccess = { translatedText = it; status = "English → Hindi translation complete" },
+                                onFailure = { error -> status = error.message ?: "Translation failed" }
+                            )
+                        }, modifier = Modifier.weight(1f)) { Text("EN → HI") }
+                        OutlinedButton(onClick = {
+                            status = "Preparing Hindi → English offline model…"
+                            translationEngine.translate(ocrText, TranslationLanguage.HINDI, TranslationLanguage.ENGLISH,
+                                onStatus = { status = it },
+                                onSuccess = { translatedText = it; status = "Hindi → English translation complete" },
+                                onFailure = { error -> status = error.message ?: "Translation failed" }
+                            )
+                        }, modifier = Modifier.weight(1f)) { Text("HI → EN") }
+                    }
+                    if (translatedText.isNotBlank()) {
+                        Divider()
+                        Text("Translation", style = MaterialTheme.typography.titleSmall)
+                        Text(translatedText.take(1200), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
             }
         }
         Text("Captured pages: " + pages.size, style = MaterialTheme.typography.titleSmall)
