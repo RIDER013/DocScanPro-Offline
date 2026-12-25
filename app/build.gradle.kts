@@ -58,8 +58,8 @@ dependencies {
     implementation("androidx.camera:camera-camera2:$cameraX")
     implementation("androidx.camera:camera-lifecycle:$cameraX")
     implementation("androidx.camera:camera-view:$cameraX")
-    // CameraX exposes ListenableFuture in its public API.
-    implementation("com.google.guava:listenablefuture:1.0")
+    // CameraX exposes Guava ListenableFuture in its public API.
+    implementation("com.google.guava:guava:33.4.8-android")
 
     // Bundled on-device OCR models (available without a first-run model download).
     implementation("com.google.mlkit:text-recognition:16.0.1")
