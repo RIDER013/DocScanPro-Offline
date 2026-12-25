@@ -57,6 +57,12 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:$cameraX")
     implementation("androidx.camera:camera-view:$cameraX")
 
+    // Bundled on-device OCR models (available without a first-run model download).
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
+    // Translation runs offline after the selected language pair is downloaded once.
+    implementation("com.google.mlkit:translate:17.0.3")
+
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
 
