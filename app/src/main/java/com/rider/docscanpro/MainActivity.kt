@@ -2,6 +2,8 @@ package com.rider.docscanpro
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -9,199 +11,150 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageCapture
+import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.PictureAsPdf
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.rider.docscanpro.scanner.capture.*
 import com.rider.docscanpro.scanner.edge.LocalEdgeAnalyzer
+import com.rider.docscanpro.scanner.filters.*
+import com.rider.docscanpro.scanner.idcard.IdCardWorkflow
 import com.rider.docscanpro.ui.theme.DocScanProTheme
 import com.rider.docscanpro.ui.theme.Ink
 import com.rider.docscanpro.ui.theme.SurfaceSoft
+import java.io.File
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicReference
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent {
-            DocScanProTheme {
-                Surface(modifier = Modifier.fillMaxSize(), color = SurfaceSoft) {
-                    DocScanApp()
-                }
-            }
-        }
+        setContent { DocScanProTheme { Surface(Modifier.fillMaxSize(), color = SurfaceSoft) { DocScanApp() } } }
     }
 }
 
-@Composable
-private fun DocScanApp() {
-    var showScanner by remember { mutableStateOf(false) }
-    if (showScanner) {
-        ScannerScreen(onBack = { showScanner = false })
-    } else {
-        HomeScreen(onScan = { showScanner = true })
-    }
+@Composable private fun DocScanApp() {
+    var scanning by remember { mutableStateOf(false) }
+    if (scanning) ScannerScreen { scanning = false } else HomeScreen { scanning = true }
 }
 
-@Composable
-private fun HomeScreen(onScan: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(22.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
-    ) {
-        Spacer(Modifier.height(12.dp))
-        Text("DocScanPro", style = MaterialTheme.typography.headlineLarge, color = Ink)
-        Text(
-            "Your private document workspace",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(26.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
-        ) {
+@Composable private fun HomeScreen(onScan: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Spacer(Modifier.height(12.dp)); Text("DocScanPro", style = MaterialTheme.typography.headlineLarge, color = Ink)
+        Text("Your private document workspace", style = MaterialTheme.typography.bodyLarge)
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)) {
             Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Icon(Icons.Default.DocumentScanner, contentDescription = null, tint = androidx.compose.ui.graphics.Color.White)
+                Icon(Icons.Default.DocumentScanner, null, tint = androidx.compose.ui.graphics.Color.White)
                 Text("Scan documents offline", color = androidx.compose.ui.graphics.Color.White, style = MaterialTheme.typography.titleLarge)
-                Text("Camera capture and local image analysis. No account or API key.", color = androidx.compose.ui.graphics.Color.White)
+                Text("Capture pages, correct perspective and apply local document filters.", color = androidx.compose.ui.graphics.Color.White)
                 Button(onClick = onScan) { Text("Open scanner") }
             }
         }
-        Text("TOOLS", style = MaterialTheme.typography.labelLarge, color = Ink)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-            ToolCard("OCR", "Extract text", Icons.Default.Description, Modifier.weight(1f))
-            ToolCard("PDF tools", "Manage PDFs", Icons.Default.PictureAsPdf, Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ToolCard("OCR", "On-device OCR milestone", Icons.Default.Description, Modifier.weight(1f))
+            ToolCard("PDF tools", "PDF export milestone", Icons.Default.PictureAsPdf, Modifier.weight(1f))
         }
         ToolCard("My documents", "Local document library", Icons.Default.FolderOpen, Modifier.fillMaxWidth())
-        Spacer(Modifier.weight(1f))
-        Text("Offline-first • Files stay on this device", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.weight(1f)); Text("Offline-first • Files stay on this device", style = MaterialTheme.typography.bodySmall)
     }
 }
 
-@Composable
-private fun ToolCard(
-    title: String,
-    subtitle: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    modifier: Modifier = Modifier
-) {
-    Card(modifier = modifier, shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Text(title, style = MaterialTheme.typography.titleMedium, color = Ink)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall)
-        }
-    }
+@Composable private fun ToolCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier) {
+    Card(modifier, shape = RoundedCornerShape(20.dp)) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Icon(icon, null); Text(title, style = MaterialTheme.typography.titleMedium); Text(subtitle, style = MaterialTheme.typography.bodySmall) } }
 }
 
-@Composable
-private fun ScannerScreen(onBack: () -> Unit) {
+@Composable private fun ScannerScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    var permissionGranted by remember {
-        mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
-    }
-    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        permissionGranted = it
-    }
-
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedButton(onClick = onBack) { Text("Back") }
-        Text("Document scanner", style = MaterialTheme.typography.headlineSmall, color = Ink)
-        if (permissionGranted) {
-            CameraPreview(Modifier.fillMaxWidth().weight(1f))
+    var permission by remember { mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { permission = it }
+    val session = remember { MultiPageScanSession() }
+    val pages = remember { mutableStateListOf<ScanPage>() }
+    val idWorkflow = remember { IdCardWorkflow() }
+    var idMode by remember { mutableStateOf(false) }
+    var side by remember { mutableStateOf(IdCardSide.FRONT) }
+    var status by remember { mutableStateOf("Ready to scan") }
+    var latest by remember { mutableStateOf<Bitmap?>(null) }
+    Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { OutlinedButton(onClick = onBack) { Text("Back") }; Text("Document scanner", style = MaterialTheme.typography.titleLarge) }
+        if (!permission) {
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("Camera permission is needed."); Button(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) { Text("Allow camera") } } }
         } else {
-            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Camera permission is needed to scan documents.")
-                    Button(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) {
-                        Text("Allow camera")
-                    }
-                }
+            CameraPreview(Modifier.fillMaxWidth().weight(1f)) { bitmap ->
+                val page = ScanPage(System.nanoTime(), bitmap, isIdCardSide = if (idMode) side else null)
+                session.add(page); pages.clear(); pages.addAll(session.pages); latest = bitmap
+                if (idMode) { idWorkflow.add(page, side); status = if (idWorkflow.snapshot().isComplete) "ID front and back captured" else "Captured " + side.name.lowercase(); side = if (side == IdCardSide.FRONT) IdCardSide.BACK else IdCardSide.FRONT }
+                else status = "Page " + pages.size + " added"
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { idMode = false; status = "Multi-page mode" }, modifier = Modifier.weight(1f)) { Text("Document") }
+                OutlinedButton(onClick = { idMode = true; side = IdCardSide.FRONT; idWorkflow.reset(); status = "Capture ID front side" }, modifier = Modifier.weight(1f)) { Text("ID card") }
             }
         }
-        Text("Local edge analysis runs on-device. No network permission is requested.", style = MaterialTheme.typography.bodySmall)
+        Text(status, style = MaterialTheme.typography.bodySmall)
+        latest?.let { bitmap ->
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                DocumentFilter.values().forEach { filter -> OutlinedButton(onClick = {
+                    val pixels = IntArray(bitmap.width * bitmap.height); bitmap.getPixels(pixels,0,bitmap.width,0,0,bitmap.width,bitmap.height)
+                    val result = DocumentFilters.apply(pixels,bitmap.width,bitmap.height,filter)
+                    val edited = Bitmap.createBitmap(bitmap.width,bitmap.height,Bitmap.Config.ARGB_8888); edited.setPixels(result,0,bitmap.width,0,0,bitmap.width,bitmap.height)
+                    latest = edited; val old = pages.lastOrNull(); if (old != null) { session.remove(old.id); session.add(old.copy(original=edited,filter=filter)); pages.clear(); pages.addAll(session.pages) }
+                }) { Text(filter.name.replace("_"," "), style = MaterialTheme.typography.labelSmall) } }
+            }
+        }
+        Text("Captured pages: " + pages.size, style = MaterialTheme.typography.titleSmall)
+        LazyColumn(Modifier.height(92.dp)) { items(pages, key = { it.id }) { page ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Text("Page " + (pages.indexOfFirst { it.id == page.id } + 1) + " • " + page.filter.name); OutlinedButton(onClick = { session.remove(page.id); pages.clear(); pages.addAll(session.pages) }) { Text("Remove") } }
+        } }
+        Text("Review detected corners and crop before final export.", style = MaterialTheme.typography.bodySmall)
     }
 }
 
-@Composable
-private fun CameraPreview(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-    val cameraExecutor = remember { Executors.newSingleThreadExecutor() }
-    val edgeAnalyzer = remember { LocalEdgeAnalyzer() }
-
-    AndroidView(
-        modifier = modifier.background(androidx.compose.ui.graphics.Color.Black, RoundedCornerShape(24.dp)),
-        factory = { viewContext ->
-            PreviewView(viewContext).apply {
-                scaleType = PreviewView.ScaleType.FILL_CENTER
-                implementationMode = PreviewView.ImplementationMode.COMPATIBLE
-            }
-        },
-        update = { previewView ->
-            val providerFuture = ProcessCameraProvider.getInstance(context)
-            providerFuture.addListener({
-                val provider = providerFuture.get()
-                val preview = Preview.Builder().build().also {
-                    it.setSurfaceProvider(previewView.surfaceProvider)
-                }
-                val analysis = ImageAnalysis.Builder()
-                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                    .build()
-                analysis.setAnalyzer(cameraExecutor) { image ->
-                    try {
-                        edgeAnalyzer.estimateEdgeStrength(image)
-                    } finally {
-                        image.close()
-                    }
-                }
-                try {
-                    provider.unbindAll()
-                    provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
-                } catch (_: Exception) {
-                    provider.unbindAll()
-                }
+@Composable private fun CameraPreview(modifier: Modifier = Modifier, onCaptured: (Bitmap) -> Unit) {
+    val context = LocalContext.current; val lifecycleOwner = LocalLifecycleOwner.current
+    val executor = remember { Executors.newSingleThreadExecutor() }
+    val analyzer = remember { LocalEdgeAnalyzer() }
+    val captureRef = remember { AtomicReference<ImageCapture?>(null) }
+    var ready by remember { mutableStateOf(false) }
+    Box(modifier.background(androidx.compose.ui.graphics.Color.Black, RoundedCornerShape(24.dp))) {
+        AndroidView(Modifier.fillMaxSize(), factory = { PreviewView(it).apply { scaleType = PreviewView.ScaleType.FILL_CENTER; implementationMode = PreviewView.ImplementationMode.COMPATIBLE } }, update = { view ->
+            val future = ProcessCameraProvider.getInstance(context)
+            future.addListener({
+                val provider = future.get(); val preview = Preview.Builder().build().also { it.setSurfaceProvider(view.surfaceProvider) }
+                val capture = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build()
+                val analysis = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
+                analysis.setAnalyzer(executor) { image -> try { analyzer.estimateEdgeStrength(image) } finally { image.close() } }
+                try { provider.unbindAll(); provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis, capture); captureRef.set(capture); ready = true } catch (_: Exception) { ready = false; provider.unbindAll() }
             }, ContextCompat.getMainExecutor(context))
-        }
-    )
-
-    DisposableEffect(Unit) {
-        onDispose { cameraExecutor.shutdown() }
+        })
+        Button(onClick = {
+            val capture = captureRef.get() ?: return@Button
+            val file = File(context.cacheDir, "scan_" + System.nanoTime() + ".jpg")
+            capture.takePicture(ImageCapture.OutputFileOptions.Builder(file).build(), ContextCompat.getMainExecutor(context), object : ImageCapture.OnImageSavedCallback {
+                override fun onImageSaved(output: ImageCapture.OutputFileResults) { BitmapFactory.decodeFile(file.absolutePath)?.let(onCaptured); file.delete() }
+                override fun onError(exception: ImageCaptureException) { file.delete() }
+            })
+        }, enabled = ready, modifier = Modifier.align(Alignment.BottomCenter).padding(18.dp)) { Text("Capture page") }
     }
+    DisposableEffect(Unit) { onDispose { executor.shutdown() } }
 }
