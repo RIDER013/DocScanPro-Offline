@@ -101,10 +101,12 @@ class MainActivity : ComponentActivity() {
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("Camera permission is needed."); Button(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) { Text("Allow camera") } } }
         } else {
             CameraPreview(Modifier.fillMaxWidth().weight(1f)) { bitmap ->
-                val page = ScanPage(System.nanoTime(), bitmap, isIdCardSide = if (idMode) side else null)
-                session.add(page); pages.clear(); pages.addAll(session.pages); latest = bitmap
-                if (idMode) { idWorkflow.add(page, side); status = if (idWorkflow.snapshot().isComplete) "ID front and back captured" else "Captured " + side.name.lowercase(); side = if (side == IdCardSide.FRONT) IdCardSide.BACK else IdCardSide.FRONT }
-                else status = "Page " + pages.size + " added"
+                val processed = BitmapDocumentProcessor().autoCrop(bitmap)
+                val page = ScanPage(System.nanoTime(), processed.bitmap, isIdCardSide = if (idMode) side else null)
+                session.add(page); pages.clear(); pages.addAll(session.pages); latest = processed.bitmap
+                status = if (processed.detected) "Document detected • perspective crop applied" else "No clear boundary • original page kept"
+                if (idMode) { idWorkflow.add(page, side); status = status + " • ID " + side.name.lowercase() + " saved"; side = if (side == IdCardSide.FRONT) IdCardSide.BACK else IdCardSide.FRONT }
+                else status = status + " • Page " + pages.size + " added"
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { idMode = false; status = "Multi-page mode" }, modifier = Modifier.weight(1f)) { Text("Document") }
@@ -137,16 +139,30 @@ class MainActivity : ComponentActivity() {
     val captureRef = remember { AtomicReference<ImageCapture?>(null) }
     var ready by remember { mutableStateOf(false) }
     Box(modifier.background(androidx.compose.ui.graphics.Color.Black, RoundedCornerShape(24.dp))) {
-        AndroidView(Modifier.fillMaxSize(), factory = { PreviewView(it).apply { scaleType = PreviewView.ScaleType.FILL_CENTER; implementationMode = PreviewView.ImplementationMode.COMPATIBLE } }, update = { view ->
-            val future = ProcessCameraProvider.getInstance(context)
-            future.addListener({
-                val provider = future.get(); val preview = Preview.Builder().build().also { it.setSurfaceProvider(view.surfaceProvider) }
-                val capture = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build()
-                val analysis = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
-                analysis.setAnalyzer(executor) { image -> try { analyzer.estimateEdgeStrength(image) } finally { image.close() } }
-                try { provider.unbindAll(); provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis, capture); captureRef.set(capture); ready = true } catch (_: Exception) { ready = false; provider.unbindAll() }
-            }, ContextCompat.getMainExecutor(context))
-        })
+        AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            factory = { viewContext ->
+                PreviewView(viewContext).apply {
+                    scaleType = PreviewView.ScaleType.FILL_CENTER
+                    implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+                    val previewView = this
+                    val future = ProcessCameraProvider.getInstance(context)
+                    future.addListener({
+                        val provider = future.get()
+                        val preview = Preview.Builder().build().also { it.setSurfaceProvider(previewView.surfaceProvider) }
+                        val capture = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build()
+                        val analysis = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
+                        analysis.setAnalyzer(executor) { image -> try { analyzer.estimateEdgeStrength(image) } finally { image.close() } }
+                        try {
+                            provider.unbindAll()
+                            provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis, capture)
+                            captureRef.set(capture)
+                            ready = true
+                        } catch (_: Exception) { ready = false; provider.unbindAll() }
+                    }, ContextCompat.getMainExecutor(context))
+                }
+            }
+        )
         Button(onClick = {
             val capture = captureRef.get() ?: return@Button
             val file = File(context.cacheDir, "scan_" + System.nanoTime() + ".jpg")
