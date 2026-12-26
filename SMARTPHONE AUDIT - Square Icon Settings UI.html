@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SMARTPHONE AUDIT — Square Icon Settings UI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==================== THEME TOKENS (NO BRIGHT GREEN) ==================== */
+    :root,
+    [data-theme="dark"] {
+      --outer-bg: #080808;
+      --bg: #000000;
+      --surface: #141414;
+      --surface-hover: #1C1C1E;
+      --text: #FFFFFF;
+      --text-muted: #8E8E93;
+      --divider: #222222;
+      --icon-bg: #262629;
+      --icon-fg: #F5F5F7;
+      --btn-bg: #FFFFFF;
+      --btn-text: #000000;
+      --nav-bg: rgba(0, 0, 0, 0.94);
+      --status-pass: #FFFFFF;
+      --status-warn: #A1A1AA;
+      --status-fail: #D4D4D8;
+      --cell-bg: #141414;
+      --cell-border: #2C2C2E;
+      --cell-hit-bg: #FFFFFF;
+      --cell-hit-fg: #000000;
+    }
+
+    [data-theme="light"] {
+      --outer-bg: #E5E5EA;
+      --bg: #FFFFFF;
+      --surface: #F2F2F7;
+      --surface-hover: #E9E9EE;
+      --text: #111111;
+      --text-muted: #6C6C70;
+      --divider: #E5E5EA;
+      --icon-bg: #1C1C1E;
+      --icon-fg: #FFFFFF;
+      --btn-bg: #111111;
+      --btn-text: #FFFFFF;
+      --nav-bg: rgba(255, 255, 255, 0.94);
+      --status-pass: #111111;
+      --status-warn: #6C6C70;
+      --status-fail: #3A3A3C;
+      --cell-bg: #F2F2F7;
+      --cell-border: #D1D1D6;
+      --cell-hit-bg: #111111;
+      --cell-hit-fg: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--outer-bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Mobile Frame on Desktop, Full-Bleed on Phone */
+    .phone-shell {
+      width: 100%;
+      max-width: 420px;
+      height: 100vh;
+      height: 100dvh;
+      background-color: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background-color 0.25s ease;
+    }
+
+    @media (min-width: 480px) {
+      .phone-shell {
+        height: 856px;
+        max-height: 94vh;
+        border-radius: 36px;
+        border: 8px solid #1C1C1E;
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+      }
+      [data-theme="light"] .phone-shell {
+        border-color: #D1D1D6;
+      }
+    }
+
+    .scroll-area {
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .scroll-area::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Strictly Sharp SQUARE Icon Container (from Screenshot 1) */
+    .sq-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 2px;
+      background-color: var(--icon-bg);
+      color: var(--icon-fg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .sq-icon-sm {
+      width: 28px;
+      height: 28px;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Smooth Settings-Style List Row (from Screenshot 2) */
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 15px 18px;
+      width: 100%;
+      text-align: left;
+      background-color: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.16s ease;
+    }
+    .list-row:hover {
+      background-color: var(--surface-hover);
+    }
+    .list-row:active {
+      background-color: var(--surface);
+    }
+
+    .hairline {
+      height: 1px;
+      background-color: var(--divider);
+      margin-left: 68px;
+      transition: background-color 0.25s ease;
+    }
+    .hairline-full {
+      height: 1px;
+      background-color: var(--divider);
+      transition: background-color 0.25s ease;
+    }
+
+    /* Subtle Search Bar (Screenshot 2 style) */
+    .search-box {
+      background-color: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .search-box::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* 100% True Full-Screen Overlays */
+    .fs-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      width: 100vw;
+      height: 100dvh;
+      touch-action: none;
+      user-select: none;
+    }
+
+    /* Full-Screen Square Touch Grid Cells */
+    .fs-cell {
+      background-color: var(--cell-bg);
+      border: 1px solid var(--cell-border);
+      border-radius: 0px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: background-color 0.1s ease, color 0.1s ease;
+    }
+    .fs-cell.hit {
+      background-color: var(--cell-hit-bg);
+      color: var(--cell-hit-fg);
+      border-color: var(--cell-hit-bg);
+    }
+
+    /* Privacy Blur */
+    .redacted {
+      filter: blur(4px);
+      user-select: none;
+    }
+
+    /* Toast */
+    .toast {
+      transform: translate(-50%, 14px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone-shell">
+
+    <!-- Status Bar -->
+    <div class="flex items-center justify-between px-5 pt-3 pb-1 text-[11px] font-medium select-none shrink-0" style="color: var(--text-muted)">
+      <span>14:10</span>
+      <div class="flex items-center gap-2 text-[10px]">
+        <span>4G</span>
+        <span>44%</span>
+      </div>
+    </div>
+
+    <!-- Top Utility Bar (EN/HI/MR + Day/Night Toggle) -->
+    <div class="flex items-center justify-between px-5 pt-2 pb-1 shrink-0">
+      <button id="langBtn" onclick="cycleLang()" class="text-[11px] font-semibold tracking-wide px-2.5 py-1 cursor-pointer" style="background-color: var(--surface); color: var(--text); border-radius: 2px;">
+        EN / HI / MR
+      </button>
+
+      <button id="themeBtn" onclick="toggleTheme()" class="flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 cursor-pointer" style="background-color: var(--surface); color: var(--text); border-radius: 2px;">
+        <span id="themeIcon">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+          </svg>
+        </span>
+        <span id="themeText">Day</span>
+      </button>
+    </div>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="flex-1 scroll-area pb-20" id="mainScroll">
+
+      <!-- ==================== TAB 1: AUDIT (SETTINGS LIST) ==================== -->
+      <section id="tab-audit">
+        <!-- Large Clean Header (Screenshot 2 Style) -->
+        <div class="px-5 pt-2 pb-3">
+          <h1 class="text-[32px] font-semibold tracking-tight leading-tight" data-i18n="headerAudit">Audit</h1>
+        </div>
+
+        <!-- Subtle Search Bar -->
+        <div class="px-5 pb-4">
+          <div class="relative">
+            <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style="color: var(--text-muted)" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input id="auditSearch" type="text" oninput="filterAuditRows()" placeholder="Search diagnostics" class="search-box w-full pl-10 pr-4 py-2.5 text-[14px] focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Health Score Summary Row -->
+        <div class="list-row" onclick="runFullAudit()">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="sq-icon" style="width:44px; height:44px;">
+              <span id="healthScoreNum" class="text-[15px] font-bold">92</span>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[16px] font-semibold leading-snug" data-i18n="deviceName">Redmi Note 13 Pro</p>
+              <p id="auditSummarySub" class="text-[13px] truncate" style="color: var(--text-muted)" data-i18n="healthSub">Healthy · 5 of 6 modules verified</p>
+            </div>
+          </div>
+          <svg class="w-4 h-4 shrink-0" style="color: var(--text-muted)" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+
+        <!-- Clean Run Full Audit Action Row -->
+        <div class="px-5 py-3">
+          <button id="runAuditBtn" onclick="runFullAudit()" class="w-full py-3 text-[14px] font-semibold cursor-pointer transition-opacity hover:opacity-90" style="background-color: var(--btn-bg); color: var(--btn-text); border-radius: 2px;">
+            <span id="runAuditText" data-i18n="runAudit">Run Full Audit</span>
+          </button>
+        </div>
+
+        <div class="hairline-full my-1"></div>
+
+        <!-- Hardware Modules List (Square Icons + Clean Hairline Dividers) -->
+        <div id="auditList"></div>
+      </section>
+
+      <!-- ==================== TAB 2: TESTS ==================== -->
+      <section id="tab-tests" class="hidden">
+        <div class="px-5 pt-2 pb-4">
+          <h1 class="text-[32px] font-semibold tracking-tight leading-tight" data-i18n="headerTests">Tests</h1>
+          <p class="text-[13px] mt-1" style="color: var(--text-muted)" data-i18n="testsSub">Full-screen hardware inspection tools</p>
+        </div>
+
+        <div class="hairline-full"></div>
+
+        <button class="list-row" onclick="openDisplayFS()">
+          <div class="flex items-center gap-3.5">
+            <div class="sq-icon">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14"/><path d="M8 21h8"/></svg>
+            </div>
+            <div>
+              <p class="text-[15px] font-medium" data-i18n="testDisplay">Display Uniformity</p>
+              <p class="text-[12px]" style="color: var(--text-muted)">Full-screen Black, White, Red, Green, Blue</p>
+            </div>
+          </div>
+          <span class="text-[13px]" style="color: var(--text-muted)">Open</span>
+        </button>
+        <div class="hairline"></div>
+
+        <button class="list-row" onclick="openTouchFS()">
+          <div class="flex items-center gap-3.5">
+            <div class="sq-icon">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            </div>
+            <div>
+              <p class="text-[15px] font-medium" data-i18n="testTouch">Touch Grid (30)</p>
+              <p class="text-[12px]" style="color: var(--text-muted)">Edge-to-edge 5×6 drag verification</p>
+            </div>
+          </div>
+          <span class="text-[13px]" style="color: var(--text-muted)">Open</span>
+        </button>
+        <div class="hairline-full mt-2"></div>
+
+        <!-- Inline Monochrome Audio & Mic Waveform Test -->
+        <div class="px-5 py-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="sq-icon">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              </div>
+              <div>
+                <p class="text-[15px] font-medium">Audio & Mic</p>
+                <p id="audioStateLabel" class="text-[12px]" style="color: var(--text-muted)">Ready to record</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3" style="background-color: var(--surface); border: 1px solid var(--divider);">
+            <canvas id="waveCanvas" class="w-full h-24 block"></canvas>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="setAudioMode('record')" class="py-2.5 text-[13px] font-medium cursor-pointer" style="background-color: var(--btn-bg); color: var(--btn-text); border-radius: 2px;">Record</button>
+            <button onclick="setAudioMode('play')" class="py-2.5 text-[13px] font-medium cursor-pointer" style="background-color: var(--surface); color: var(--text); border: 1px solid var(--divider); border-radius: 2px;">Playback</button>
+            <button onclick="setAudioMode('idle')" class="py-2.5 text-[13px] font-medium cursor-pointer" style="background-color: var(--surface); color: var(--text-muted); border: 1px solid var(--divider); border-radius: 2px;">Stop</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: PASSPORT ==================== -->
+      <section id="tab-passport" class="hidden">
+        <div class="flex items-end justify-between px-5 pt-2 pb-4">
+          <h1 class="text-[32px] font-semibold tracking-tight leading-tight" data-i18n="headerPassport">Passport</h1>
+          <button id="redactBtn" onclick="toggleRedaction()" class="text-[12px] font-medium px-3 py-1.5 cursor-pointer" style="background-color: var(--surface); color: var(--text); border: 1px solid var(--divider); border-radius: 2px;">
+            Redact: Off
+          </button>
+        </div>
+
+        <div class="px-5">
+          <div class="p-5 space-y-5" style="background-color: var(--surface); border: 1px solid var(--divider);">
+            <div class="flex items-start justify-between pb-4" style="border-bottom: 1px solid var(--divider);">
+              <div>
+                <p class="text-[11px] uppercase tracking-wider" style="color: var(--text-muted)">Offline Audit Certificate</p>
+                <h2 class="text-[19px] font-semibold mt-1">Redmi Note 13 Pro</h2>
+                <p class="text-[12px] mt-1" style="color: var(--text-muted)">Owner: <span id="pOwner" style="color: var(--text)">Rohan Patil</span></p>
+                <p class="text-[12px]" style="color: var(--text-muted)">IMEI: <span id="pImei" style="color: var(--text)">864219 058321 4912</span></p>
+              </div>
+              <div class="sq-icon" style="width:44px; height:44px;">
+                <span class="text-[15px] font-bold">92</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-y-2.5 text-[13px]">
+              <div style="color: var(--text-muted)">Display: <span style="color: var(--text)">Pass</span></div>
+              <div style="color: var(--text-muted)">Touch: <span style="color: var(--text)">30/30</span></div>
+              <div style="color: var(--text-muted)">Camera: <span style="color: var(--text)">Pass</span></div>
+              <div style="color: var(--text-muted)">Audio: <span style="color: var(--text)">Pending</span></div>
+              <div style="color: var(--text-muted)">Sensors: <span style="color: var(--text)">Pass</span></div>
+              <div style="color: var(--text-muted)">Network: <span style="color: var(--text)">Pass</span></div>
+            </div>
+
+            <div class="flex items-center gap-4 pt-4" style="border-top: 1px solid var(--divider);">
+              <div class="p-1.5 bg-white shrink-0" style="border: 1px solid var(--divider);">
+                <svg class="w-16 h-16" viewBox="0 0 29 29" fill="#000000">
+                  <path d="M0 0h7v7H0V0zm2 2v3h3V2H2zm20-2h7v7h-7V0zm2 2v3h3V2h-3zM0 22h7v7H0v-7zm2 2v3h3v-3H2z"/>
+                  <rect x="9" y="0" width="2" height="2"/><rect x="13" y="0" width="2" height="4"/><rect x="17" y="2" width="3" height="2"/>
+                  <rect x="9" y="5" width="4" height="2"/><rect x="15" y="6" width="2" height="2"/><rect x="0" y="9" width="3" height="2"/>
+                  <rect x="5" y="9" width="2" height="4"/><rect x="9" y="9" width="4" height="2"/><rect x="15" y="9" width="2" height="4"/>
+                  <rect x="19" y="9" width="4" height="2"/><rect x="25" y="9" width="4" height="2"/><rect x="2" y="13" width="2" height="4"/>
+                  <rect x="7" y="13" width="6" height="2"/><rect x="17" y="13" width="2" height="2"/><rect x="21" y="13" width="4" height="4"/>
+                  <rect x="0" y="17" width="4" height="2"/><rect x="6" y="17" width="3" height="3"/><rect x="11" y="17" width="4" height="2"/>
+                  <rect x="17" y="17" width="2" height="4"/><rect x="27" y="17" width="2" height="4"/><rect x="9" y="22" width="4" height="2"/>
+                  <rect x="15" y="22" width="2" height="4"/><rect x="19" y="22" width="6" height="2"/><rect x="9" y="26" width="2" height="3"/>
+                  <rect x="13" y="27" width="6" height="2"/><rect x="21" y="26" width="4" height="3"/><rect x="27" y="25" width="2" height="4"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-[13px] font-semibold">Verification QR Code</p>
+                <p class="text-[12px] mt-0.5 leading-snug" style="color: var(--text-muted)">Offline payload verifiable without internet connection.</p>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="showToast('PDF Passport exported')" class="w-full mt-4 py-3 text-[14px] font-semibold cursor-pointer" style="background-color: var(--btn-bg); color: var(--btn-text); border-radius: 2px;">
+            Share PDF Report
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: SHOP ==================== -->
+      <section id="tab-shop" class="hidden">
+        <div class="flex items-end justify-between px-5 pt-2 pb-3">
+          <h1 class="text-[32px] font-semibold tracking-tight leading-tight" data-i18n="headerShop">Shop</h1>
+          <button onclick="openIntakeModal()" class="text-[12px] font-semibold px-3 py-1.5 cursor-pointer" style="background-color: var(--btn-bg); color: var(--btn-text); border-radius: 2px;">
+            + New Intake
+          </button>
+        </div>
+
+        <div class="px-5 pb-3">
+          <input id="shopSearch" type="text" oninput="renderShopList()" placeholder="Search customer or device" class="search-box w-full px-4 py-2.5 text-[14px] focus:outline-none" />
+        </div>
+
+        <div class="hairline-full"></div>
+        <div id="shopList"></div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (4 Items, Sharp Square Indicators) -->
+    <nav class="shrink-0 grid grid-cols-4 h-16 px-2 z-20" style="background-color: var(--nav-bg); border-top: 1px solid var(--divider); backdrop-filter: blur(14px);">
+      <button onclick="switchTab('audit')" data-nav="audit" class="nav-btn flex flex-col items-center justify-center gap-1 cursor-pointer">
+        <span class="sq-icon-sm nav-sq"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-3z"/></svg></span>
+        <span class="text-[10px] font-medium" data-i18n="navAudit">Audit</span>
+      </button>
+      <button onclick="switchTab('tests')" data-nav="tests" class="nav-btn flex flex-col items-center justify-center gap-1 cursor-pointer">
+        <span class="sq-icon-sm nav-sq"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+        <span class="text-[10px] font-medium" data-i18n="navTests">Tests</span>
+      </button>
+      <button onclick="switchTab('passport')" data-nav="passport" class="nav-btn flex flex-col items-center justify-center gap-1 cursor-pointer">
+        <span class="sq-icon-sm nav-sq"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6v20h12V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+        <span class="text-[10px] font-medium" data-i18n="navPassport">Passport</span>
+      </button>
+      <button onclick="switchTab('shop')" data-nav="shop" class="nav-btn flex flex-col items-center justify-center gap-1 cursor-pointer">
+        <span class="sq-icon-sm nav-sq"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-6 9 6v11H3z"/></svg></span>
+        <span class="text-[10px] font-medium" data-i18n="navShop">Shop</span>
+      </button>
+    </nav>
+
+    <!-- + New Intake Modal -->
+    <div id="intakeModal" class="absolute inset-0 z-40 bg-black/70 hidden flex items-end justify-center p-4">
+      <div class="w-full p-5 space-y-3" style="background-color: var(--surface); border: 1px solid var(--divider);">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[15px] font-semibold">New Service Intake</h3>
+          <button onclick="closeIntakeModal()" class="text-sm cursor-pointer" style="color: var(--text-muted)">✕</button>
+        </div>
+        <input id="inName" type="text" placeholder="Customer Name" class="w-full px-3.5 py-2.5 text-[14px] focus:outline-none" style="background-color: var(--bg); color: var(--text); border: 1px solid var(--divider);" />
+        <input id="inDevice" type="text" placeholder="Device Model" class="w-full px-3.5 py-2.5 text-[14px] focus:outline-none" style="background-color: var(--bg); color: var(--text); border: 1px solid var(--divider);" />
+        <input id="inNote" type="text" placeholder="Technician Note" class="w-full px-3.5 py-2.5 text-[14px] focus:outline-none" style="background-color: var(--bg); color: var(--text); border: 1px solid var(--divider);" />
+        <button onclick="saveIntake()" class="w-full py-3 text-[14px] font-semibold cursor-pointer" style="background-color: var(--btn-bg); color: var(--btn-text); border-radius: 2px;">Save Job</button>
+      </div>
+    </div>
+
+    <!-- Minimal Toast -->
+    <div id="toast" class="toast absolute bottom-20 left-1/2 z-50 px-4 py-2 text-[12px] font-semibold whitespace-nowrap" style="background-color: var(--btn-bg); color: var(--btn-text); border-radius: 2px;">
+      Done
+    </div>
+
+  </div>
+
+  <!-- ==================== 100% FULL-SCREEN DISPLAY TEST ==================== -->
+  <div id="fsDisplay" class="fs-overlay hidden flex items-end justify-center pb-8 cursor-pointer" onclick="cycleDisplayColor()">
+    <div class="flex items-center gap-2 px-3 py-1.5 bg-black/70 text-white text-[12px] font-medium" style="border: 1px solid rgba(255,255,255,0.25);">
+      <span id="fsColorLabel">BLACK</span>
+      <span>·</span>
+      <span>Tap to cycle</span>
+      <button onclick="event.stopPropagation(); closeDisplayFS();" class="ml-2 px-2.5 py-0.5 bg-white text-black font-semibold cursor-pointer">Exit</button>
+    </div>
+  </div>
+
+  <!-- ==================== 100% FULL-SCREEN 30-CELL TOUCH GRID ==================== -->
+  <div id="fsTouch" class="fs-overlay hidden flex flex-col" style="background-color: var(--bg)">
+    <div id="fsTouchGrid" class="flex-1 w-full h-full grid grid-cols-5 grid-rows-6"></div>
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 px-3 py-1.5 bg-black/80 text-white text-[12px]" style="border: 1px solid rgba(255,255,255,0.25);">
+      <span id="fsTouchCount" class="font-semibold">0 / 30</span>
+      <button onclick="resetTouchFS()" class="px-2.5 py-0.5 bg-white/15 cursor-pointer">Reset</button>
+      <button onclick="closeTouchFS()" class="px-2.5 py-0.5 bg-white text-black font-semibold cursor-pointer">Exit</button>
+    </div>
+  </div>
+
+  <script>
+    // ==================== LANGUAGE SWITCHER (EN / HI / MR) ====================
+    const langs = ['en', 'hi', 'mr'];
+    const i18n = {
+      en: {
+        headerAudit: 'Audit', headerTests: 'Tests', headerPassport: 'Passport', headerShop: 'Shop',
+        deviceName: 'Redmi Note 13 Pro', healthSub: 'Healthy · 5 of 6 modules verified', runAudit: 'Run Full Audit',
+        testsSub: 'Full-screen hardware inspection tools', testDisplay: 'Display Uniformity', testTouch: 'Touch Grid (30)',
+        navAudit: 'Audit', navTests: 'Tests', navPassport: 'Passport', navShop: 'Shop'
+      },
+      hi: {
+        headerAudit: 'ऑडिट', headerTests: 'टेस्ट', headerPassport: 'पासपोर्ट', headerShop: 'शॉप',
+        deviceName: 'Redmi Note 13 Pro', healthSub: 'स्वस्थ · 6 में से 5 मॉड्यूल पास', runAudit: 'पूरा ऑडिट चलाएं',
+        testsSub: 'फुल-स्क्रीन हार्डवेयर जांच टूल्स', testDisplay: 'डिस्प्ले जांच', testTouch: 'टच ग्रिड (30)',
+        navAudit: 'ऑडिट', navTests: 'टेस्ट', navPassport: 'पासपोर्ट', navShop: 'शॉप'
+      },
+      mr: {
+        headerAudit: 'ऑडिट', headerTests: 'टेस्ट', headerPassport: 'पासपोर्ट', headerShop: 'शॉप',
+        deviceName: 'Redmi Note 13 Pro', healthSub: 'उत्तम · 6 पैकी 5 मॉड्यूल पास', runAudit: 'संपूर्ण ऑडिट सुरू करा',
+        testsSub: 'पूर्ण-स्क्रीन हार्डवेअर तपासणी', testDisplay: 'डिस्प्ले तपासणी', testTouch: 'टच ग्रिड (30)',
+        navAudit: 'ऑडिट', navTests: 'टेस्ट', navPassport: 'पासपोर्ट', navShop: 'शॉप'
+      }
+    };
+    let langIdx = 0;
+    function cycleLang() {
+      langIdx = (langIdx + 1) % langs.length;
+      const l = langs[langIdx];
+      document.getElementById('langBtn').textContent = l.toUpperCase();
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (i18n[l][k]) el.textContent = i18n[l][k];
+      });
+    }
+
+    // ==================== DAY / NIGHT TOGGLE ====================
+    let isDark = true;
+    function toggleTheme() {
+      isDark = !isDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      document.getElementById('themeText').textContent = isDark ? 'Day' : 'Night';
+      updateNavUI(currentTab);
+      showToast(isDark ? 'Night Mode' : 'Day Mode');
+    }
+
+    // ==================== NAVIGATION ====================
+    let currentTab = 'audit';
+    function switchTab(tab) {
+      currentTab = tab;
+      ['audit', 'tests', 'passport', 'shop'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      updateNavUI(tab);
+      document.getElementById('mainScroll').scrollTop = 0;
+    }
+
+    function updateNavUI(active) {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const act = btn.dataset.nav === active;
+        const sq = btn.querySelector('.nav-sq');
+        btn.style.color = act ? 'var(--text)' : 'var(--text-muted)';
+        sq.style.backgroundColor = act ? 'var(--btn-bg)' : 'transparent';
+        sq.style.color = act ? 'var(--btn-text)' : 'var(--text-muted)';
+      });
+    }
+
+    // ==================== AUDIT LIST ROWS ====================
+    const modules = [
+      { id: 'display', name: 'Display', sub: 'Dead pixel & color check', status: 'Pass', action: openDisplayFS, icon: '<rect x="3" y="4" width="18" height="14"/><path d="M8 21h8"/>' },
+      { id: 'touch', name: 'Touch Grid (30)', sub: '5×6 full-screen drag test', status: 'Pass', action: openTouchFS, icon: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>' },
+      { id: 'camera', name: 'Camera', sub: 'Front, rear & flash check', status: 'Pass', action: () => showToast('Camera: Pass'), icon: '<path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3"/>' },
+      { id: 'audio', name: 'Audio & Mic', sub: 'Speaker, earpiece & waveform', status: 'Pending', action: () => switchTab('tests'), icon: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>' },
+      { id: 'sensors', name: 'Sensors & Battery', sub: '92% health · 33.4°C · IMU', status: 'Pass', action: () => showToast('Sensors & Battery: Pass'), icon: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>' },
+      { id: 'connectivity', name: 'Connectivity', sub: 'Wi-Fi, BT, GPS, NFC', status: 'Pass', action: () => showToast('Connectivity: Pass'), icon: '<path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>' }
+    ];
+
+    function filterAuditRows() {
+      const q = document.getElementById('auditSearch').value.toLowerCase();
+      const wrap = document.getElementById('auditList');
+      wrap.innerHTML = '';
+      const filtered = modules.filter(m => (m.name + m.sub + m.status).toLowerCase().includes(q));
+      filtered.forEach((m, idx) => {
+        const row = document.createElement('button');
+        row.className = 'list-row';
+        row.onclick = m.action;
+        row.innerHTML = `
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="sq-icon">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${m.icon}</svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[15px] font-medium truncate">${m.name}</p>
+              <p class="text-[12px] truncate" style="color: var(--text-muted)">${m.sub}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-[13px] font-medium" style="color: ${m.status === 'Pass' ? 'var(--text)' : 'var(--text-muted)'}">${m.status}</span>
+            <svg class="w-4 h-4" style="color: var(--text-muted)" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        `;
+        wrap.appendChild(row);
+        if (idx < filtered.length - 1) {
+          const line = document.createElement('div');
+          line.className = 'hairline';
+          wrap.appendChild(line);
+        }
+      });
+    }
+
+    // ==================== RUN FULL AUDIT ====================
+    let auditing = false;
+    function runFullAudit() {
+      if (auditing) return;
+      auditing = true;
+      const btnText = document.getElementById('runAuditText');
+      const scoreEl = document.getElementById('healthScoreNum');
+      btnText.textContent = 'Scanning...';
+      modules.forEach(m => m.status = 'Checking');
+      filterAuditRows();
+
+      let i = 0;
+      const t = setInterval(() => {
+        if (i < modules.length) {
+          modules[i].status = modules[i].id === 'audio' ? 'Pending' : 'Pass';
+          scoreEl.textContent = Math.round(((i + 1) / modules.length) * 92);
+          filterAuditRows();
+          i++;
+        } else {
+          clearInterval(t);
+          auditing = false;
+          btnText.textContent = i18n[langs[langIdx]].runAudit;
+          showToast('Audit complete · 92 / 100');
+        }
+      }, 240);
+    }
+
+    // ==================== FULL-SCREEN DISPLAY TEST ====================
+    const displayColors = [
+      { name: 'BLACK', hex: '#000000' },
+      { name: 'WHITE', hex: '#FFFFFF' },
+      { name: 'RED', hex: '#EF4444' },
+      { name: 'GREEN', hex: '#22C55E' },
+      { name: 'BLUE', hex: '#3B82F6' }
+    ];
+    let cIdx = 0;
+    function openDisplayFS() {
+      cIdx = 0;
+      applyDisplayColor();
+      document.getElementById('fsDisplay').classList.remove('hidden');
+    }
+    function cycleDisplayColor() {
+      cIdx = (cIdx + 1) % displayColors.length;
+      applyDisplayColor();
+    }
+    function applyDisplayColor() {
+      document.getElementById('fsDisplay').style.backgroundColor = displayColors[cIdx].hex;
+      document.getElementById('fsColorLabel').textContent = displayColors[cIdx].name;
+    }
+    function closeDisplayFS() {
+      document.getElementById('fsDisplay').classList.add('hidden');
+    }
+
+    // ==================== FULL-SCREEN 30-CELL TOUCH GRID ====================
+    const touched = new Set();
+    let dragging = false;
+    function buildTouchGrid() {
+      const grid = document.getElementById('fsTouchGrid');
+      grid.innerHTML = '';
+      for (let i = 0; i < 30; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'fs-cell cursor-pointer';
+        cell.dataset.idx = i;
+        cell.textContent = i + 1;
+        cell.addEventListener('pointerdown', () => { dragging = true; hitCell(cell); });
+        cell.addEventListener('pointerenter', () => { if (dragging) hitCell(cell); });
+        grid.appendChild(cell);
+      }
+      grid.addEventListener('touchmove', (e) => {
+        const touch = e.touches[0];
+        const el = document.elementFromPoint(touch.clientX, touch.clientY);
+        if (el && el.classList.contains('fs-cell')) hitCell(el);
+      }, { passive: true });
+      window.addEventListener('pointerup', () => dragging = false);
+    }
+    function hitCell(cell) {
+      if (!touched.has(cell.dataset.idx)) {
+        touched.add(cell.dataset.idx);
+        cell.classList.add('hit');
+        document.getElementById('fsTouchCount').textContent = `${touched.size} / 30`;
+        if (touched.size === 30) showToast('Touch Grid 30/30 Pass');
+      }
+    }
+    function openTouchFS() { document.getElementById('fsTouch').classList.remove('hidden'); }
+    function closeTouchFS() { document.getElementById('fsTouch').classList.add('hidden'); }
+    function resetTouchFS() {
+      touched.clear();
+      document.getElementById('fsTouchCount').textContent = '0 / 30';
+      buildTouchGrid();
+    }
+
+    // ==================== AUDIO WAVEFORM ====================
+    let audioMode = 'idle';
+    const wCanvas = document.getElementById('waveCanvas');
+    const wCtx = wCanvas.getContext('2d');
+    let phase = 0;
+    function setAudioMode(mode) {
+      audioMode = mode;
+      document.getElementById('audioStateLabel').textContent =
+        mode === 'record' ? 'Recording microphone...' : (mode === 'play' ? 'Playing back sample...' : 'Ready to record');
+    }
+    function drawWave() {
+      const w = wCanvas.clientWidth;
+      const h = wCanvas.clientHeight;
+      if (w > 0 && h > 0) {
+        if (wCanvas.width !== w || wCanvas.height !== h) {
+          wCanvas.width = w; wCanvas.height = h;
+        }
+        wCtx.clearRect(0, 0, w, h);
+        const bars = 38, gap = 3, bw = (w - gap * (bars - 1)) / bars;
+        for (let i = 0; i < bars; i++) {
+          const amp = audioMode === 'record'
+            ? 8 + Math.abs(Math.sin(phase + i * 0.45)) * (h * 0.7) + Math.random() * 10
+            : audioMode === 'play'
+              ? 6 + Math.abs(Math.sin(phase * 0.8 + i * 0.35)) * (h * 0.52)
+              : 3 + Math.abs(Math.sin(phase * 0.2 + i * 0.22)) * 4;
+          const x = i * (bw + gap), y = (h - amp) / 2;
+          wCtx.fillStyle = audioMode === 'idle' ? (isDark ? '#3A3A3C' : '#C7C7CC') : (isDark ? '#FFFFFF' : '#111111');
+          wCtx.fillRect(x, y, bw, amp);
+        }
+        phase += 0.14;
+      }
+      requestAnimationFrame(drawWave);
+    }
+
+    // ==================== PASSPORT REDACTION ====================
+    let redacted = false;
+    function toggleRedaction() {
+      redacted = !redacted;
+      document.getElementById('redactBtn').textContent = redacted ? 'Redact: On' : 'Redact: Off';
+      document.getElementById('pOwner').classList.toggle('redacted', redacted);
+      document.getElementById('pImei').classList.toggle('redacted', redacted);
+    }
+
+    // ==================== SHOP TAB ====================
+    const jobs = [
+      { customer: 'Rohan Patil', device: 'Redmi Note 13 Pro', status: 'Ready', note: 'Display replaced · 68 → 92' },
+      { customer: 'Sneha Kulkarni', device: 'Galaxy S23', status: 'Testing', note: 'Mic waveform check · 74 → —' },
+      { customer: 'Amit Deshmukh', device: 'OnePlus 11R', status: 'Intake', note: 'Battery diagnostic requested' }
+    ];
+    function renderShopList() {
+      const q = document.getElementById('shopSearch').value.toLowerCase();
+      const wrap = document.getElementById('shopList');
+      wrap.innerHTML = '';
+      const filtered = jobs.filter(j => (j.customer + j.device + j.status).toLowerCase().includes(q));
+      filtered.forEach((j, idx) => {
+        const row = document.createElement('div');
+        row.className = 'list-row';
+        row.innerHTML = `
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="sq-icon">
+              <span class="text-[12px] font-bold">${j.customer.charAt(0).toUpperCase()}</span>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[15px] font-medium truncate">${j.customer}</p>
+              <p class="text-[12px] truncate" style="color: var(--text-muted)">${j.device} · ${j.note}</p>
+            </div>
+          </div>
+          <span class="text-[12px] font-medium shrink-0" style="color: var(--text-muted)">${j.status}</span>
+        `;
+        wrap.appendChild(row);
+        if (idx < filtered.length - 1) {
+          const line = document.createElement('div');
+          line.className = 'hairline';
+          wrap.appendChild(line);
+        }
+      });
+    }
+    function openIntakeModal() { document.getElementById('intakeModal').classList.remove('hidden'); }
+    function closeIntakeModal() { document.getElementById('intakeModal').classList.add('hidden'); }
+    function saveIntake() {
+      const customer = document.getElementById('inName').value.trim();
+      const device = document.getElementById('inDevice').value.trim();
+      const note = document.getElementById('inNote').value.trim() || 'Initial diagnostic intake';
+      if (!customer || !device) { showToast('Enter customer & device'); return; }
+      jobs.unshift({ customer, device, status: 'Intake', note });
+      document.getElementById('inName').value = '';
+      document.getElementById('inDevice').value = '';
+      document.getElementById('inNote').value = '';
+      closeIntakeModal();
+      renderShopList();
+      showToast('New job added');
+    }
+
+    // ==================== TOAST ====================
+    let tTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(tTimer);
+      tTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // ==================== INIT ====================
+    window.onload = function () {
+      updateNavUI('audit');
+      filterAuditRows();
+      renderShopList();
+      buildTouchGrid();
+      drawWave();
+    };
+  </script>
+</body>
+</html>
