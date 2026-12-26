@@ -225,4 +225,26 @@
     <string name="backup_exported">बैकअप सफलतापूर्वक निर्यात हुआ। फ़ाइल सुरक्षित रखें।</string>
     <string name="backup_export_failed">बैकअप निर्यात विफल: %1$s</string>
     <string name="storage_error">स्टोरेज त्रुटि</string>
+    <string name="inspection_not_started">इस सत्र में कोई जांच शुरू नहीं हुई।</string>
+    <string name="device_inspection_title">डिवाइस जांच · %1$s</string>
+    <string name="test_battery_charge">बैटरी चार्ज स्तर</string>
+    <string name="battery_charge_details">केवल वर्तमान चार्ज स्तर; बैटरी की सेहत या शेष जीवनकाल नहीं।</string>
+    <string name="battery_charge_limitation">चार्ज स्तर से बैटरी की सेहत/क्षमता का अनुमान नहीं लगाया जाता।</string>
+    <string name="test_internal_storage">आंतरिक स्टोरेज</string>
+    <string name="storage_available_of">कुल %1$s GB में उपलब्ध।</string>
+    <string name="sensor_accelerometer">एक्सेलेरोमीटर</string>
+    <string name="sensor_gyroscope">जायरोस्कोप</string>
+    <string name="sensor_magnetometer">मैग्नेटोमीटर</string>
+    <string name="sensor_proximity">प्रॉक्सिमिटी सेंसर</string>
+    <string name="sensor_ambient_light">एम्बिएंट लाइट सेंसर</string>
+    <string name="sensor_present_not_functionally_tested">सेंसर मौजूद है; गति/सटीकता जांच नहीं की गई।</string>
+    <string name="sensor_not_exposed">यह सेंसर इस डिवाइस द्वारा उपलब्ध नहीं कराया गया।</string>
+    <string name="sensor_presence_limitation">सेंसर की मौजूदगी पहचानना कार्यात्मक कैलिब्रेशन जांच नहीं है।</string>
+    <string name="inspection_saved_summary">जांच #%1$d सहेजी गई। बैटरी: %2$s · स्टोरेज: %3$s GB खाली।</string>
+    <string name="value_unavailable">उपलब्ध नहीं</string>
+    <string name="inspection_failed">जांच पूरी नहीं हो सकी: %1$s</string>
+    <string name="unknown_error">अज्ञात त्रुटि</string>
+    <string name="running_checks">जांच चल रही है…</string>
+    <string name="run_available_checks">उपलब्ध जांच चलाएं</string>
+    <string name="latest_result">नवीनतम परिणाम</string>
 </resources>

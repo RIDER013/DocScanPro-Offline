@@ -90,7 +90,7 @@ fun CoreEnginesScreen(db: AuditDatabase, navigate: (String) -> Unit) {
 @Composable
 fun HardwareInspectionScreen(db: AuditDatabase, context: Context, navigate: (String) -> Unit) {
     val scope = rememberCoroutineScope()
-    var message by remember { mutableStateOf("No inspection started in this session.") }
+    var message by remember { mutableStateOf(context.getString(R.string.inspection_not_started)) }
     var running by remember { mutableStateOf(false) }
     AuditPage(stringResource(R.string.hardware_title), stringResource(R.string.hardware_subtitle), navigate) {
         AuditCard(stringResource(R.string.automated_checks), stringResource(R.string.automated_checks_body))
@@ -113,56 +113,56 @@ fun HardwareInspectionScreen(db: AuditDatabase, context: Context, navigate: (Str
                             )
                         )
                         val inspectionId = db.inspectionDao().insert(
-                            InspectionSessionEntity(deviceId = deviceId, title = "Device inspection ${DateFormat.getDateTimeInstance().format(Date())}")
+                            InspectionSessionEntity(deviceId = deviceId, title = context.getString(R.string.device_inspection_title, DateFormat.getDateTimeInstance().format(Date())))
                         )
                         val battery = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
                         val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
                         val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
                         val percent = if (level >= 0 && scale > 0) level * 100.0 / scale else null
                         db.auditTestRecordDao().insert(AuditTestRecordEntity(
-                            inspectionId = inspectionId, testId = "battery.charge", testName = "Battery charge level",
+                            inspectionId = inspectionId, testId = "battery.charge", testName = context.getString(R.string.test_battery_charge),
                             category = "BATTERY", status = if (percent != null) "MEASURED" else "UNAVAILABLE",
                             measuredValue = percent, unit = if (percent != null) "%" else null,
-                            details = "Current charge level only; not battery health or remaining lifespan.",
-                            limitation = "Battery health/capacity is not inferred from charge level.", evidenceSource = "ACTION_BATTERY_CHANGED"
+                            details = context.getString(R.string.battery_charge_details),
+                            limitation = context.getString(R.string.battery_charge_limitation), evidenceSource = "ACTION_BATTERY_CHANGED"
                         ))
                         val stat = StatFs(Environment.getDataDirectory().path)
                         val free = stat.availableBytes / (1024.0 * 1024.0 * 1024.0)
                         val total = stat.totalBytes / (1024.0 * 1024.0 * 1024.0)
                         db.auditTestRecordDao().insert(AuditTestRecordEntity(
-                            inspectionId = inspectionId, testId = "storage.internal", testName = "Internal storage",
+                            inspectionId = inspectionId, testId = "storage.internal", testName = context.getString(R.string.test_internal_storage),
                             category = "STORAGE", status = "MEASURED", measuredValue = free, unit = "GB free",
-                            details = "Available of ${"%.2f".format(total)} GB total.", evidenceSource = "StatFs"
+                            details = context.getString(R.string.storage_available_of, "%.2f".format(total)), evidenceSource = "StatFs"
                         ))
                         val sm = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
                         val sensorTypes = listOf(Sensor.TYPE_ACCELEROMETER, Sensor.TYPE_GYROSCOPE, Sensor.TYPE_MAGNETIC_FIELD, Sensor.TYPE_PROXIMITY, Sensor.TYPE_LIGHT)
                         sensorTypes.forEach { type ->
                             val sensor = sm.getDefaultSensor(type)
                             val name = when (type) {
-                                Sensor.TYPE_ACCELEROMETER -> "Accelerometer"
-                                Sensor.TYPE_GYROSCOPE -> "Gyroscope"
-                                Sensor.TYPE_MAGNETIC_FIELD -> "Magnetometer"
-                                Sensor.TYPE_PROXIMITY -> "Proximity sensor"
-                                else -> "Ambient light sensor"
+                                Sensor.TYPE_ACCELEROMETER -> context.getString(R.string.sensor_accelerometer)
+                                Sensor.TYPE_GYROSCOPE -> context.getString(R.string.sensor_gyroscope)
+                                Sensor.TYPE_MAGNETIC_FIELD -> context.getString(R.string.sensor_magnetometer)
+                                Sensor.TYPE_PROXIMITY -> context.getString(R.string.sensor_proximity)
+                                else -> context.getString(R.string.sensor_ambient_light)
                             }
                             db.auditTestRecordDao().insert(AuditTestRecordEntity(
                                 inspectionId = inspectionId, testId = "sensor.$type", testName = name,
                                 category = "SENSORS", status = if (sensor != null) "MEASURED" else "UNAVAILABLE",
-                                details = if (sensor != null) "Sensor is present; no motion/accuracy test was performed." else "Sensor not exposed by this device.",
-                                limitation = "Presence detection is not a functional calibration test.",
+                                details = context.getString(if (sensor != null) R.string.sensor_present_not_functionally_tested else R.string.sensor_not_exposed),
+                                limitation = context.getString(R.string.sensor_presence_limitation),
                                 evidenceSource = "SensorManager"
                             ))
                         }
                         db.inspectionDao().update(db.inspectionDao().getById(inspectionId)!!.copy(isCompleted = true, completedAt = System.currentTimeMillis()))
-                        message = "Inspection #${inspectionId} saved. Battery: ${percent?.let { "%.0f%%".format(it) } ?: "unavailable"} · Storage: ${"%.2f".format(free)} GB free."
+                        message = context.getString(R.string.inspection_saved_summary, inspectionId, percent?.let { "%.0f%%".format(it) } ?: context.getString(R.string.value_unavailable), "%.2f".format(free))
                     } catch (error: Exception) {
-                        message = "Inspection could not be completed: ${error.localizedMessage ?: "unknown error"}"
+                        message = context.getString(R.string.inspection_failed, error.localizedMessage ?: context.getString(R.string.unknown_error))
                     } finally { running = false }
                 }
             },
             modifier = Modifier.fillMaxWidth()
-        ) { Text(if (running) "Running checks…" else "Run available checks") }
-        AuditCard("Latest result", message)
+        ) { Text(if (running) stringResource(R.string.running_checks) else stringResource(R.string.run_available_checks)) }
+        AuditCard(stringResource(R.string.latest_result), message)
         Button(onClick = { navigate("smart_intelligence") }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.view_smart_intelligence)) }
     }
 }

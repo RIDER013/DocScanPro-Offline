@@ -225,4 +225,26 @@
     <string name="backup_exported">Backup exported successfully. Keep the file somewhere safe.</string>
     <string name="backup_export_failed">Backup export failed: %1$s</string>
     <string name="storage_error">storage error</string>
+    <string name="inspection_not_started">No inspection started in this session.</string>
+    <string name="device_inspection_title">Device inspection · %1$s</string>
+    <string name="test_battery_charge">Battery charge level</string>
+    <string name="battery_charge_details">Current charge level only; not battery health or remaining lifespan.</string>
+    <string name="battery_charge_limitation">Battery health/capacity is not inferred from charge level.</string>
+    <string name="test_internal_storage">Internal storage</string>
+    <string name="storage_available_of">Available of %1$s GB total.</string>
+    <string name="sensor_accelerometer">Accelerometer</string>
+    <string name="sensor_gyroscope">Gyroscope</string>
+    <string name="sensor_magnetometer">Magnetometer</string>
+    <string name="sensor_proximity">Proximity sensor</string>
+    <string name="sensor_ambient_light">Ambient light sensor</string>
+    <string name="sensor_present_not_functionally_tested">Sensor is present; no motion/accuracy test was performed.</string>
+    <string name="sensor_not_exposed">Sensor not exposed by this device.</string>
+    <string name="sensor_presence_limitation">Presence detection is not a functional calibration test.</string>
+    <string name="inspection_saved_summary">Inspection #%1$d saved. Battery: %2$s · Storage: %3$s GB free.</string>
+    <string name="value_unavailable">unavailable</string>
+    <string name="inspection_failed">Inspection could not be completed: %1$s</string>
+    <string name="unknown_error">unknown error</string>
+    <string name="running_checks">Running checks…</string>
+    <string name="run_available_checks">Run available checks</string>
+    <string name="latest_result">Latest result</string>
 </resources>
