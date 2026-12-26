@@ -112,4 +112,38 @@ class AuditEnginesTest {
         assertEquals(ComparisonOutcome.MEASUREMENT_CHANGED, InspectionComparisonEngine.compare(before, after).single().outcome)
     }
 
+    @Test fun smartIntelligenceFlagsCriticalRecordedCondition() {
+        val record = AuditTestRecordEntity(inspectionId = 1, testId = "display", testName = "Display", category = "DISPLAY", status = "CRITICAL", confidence = 0.9f)
+        val finding = SmartIntelligenceEngine.analyze(record)
+        assertEquals(IssueSeverity.CRITICAL, finding.severity)
+        assertEquals(SmartRecommendation.PROFESSIONAL_REVIEW, finding.recommendation)
+    }
+
+    @Test fun smartIntelligenceDoesNotCallUnavailableHardwareFailed() {
+        val record = AuditTestRecordEntity(inspectionId = 1, testId = "nfc", testName = "NFC", category = "CONNECTIVITY", status = "UNAVAILABLE")
+        val finding = SmartIntelligenceEngine.analyze(record)
+        assertEquals(IssueSeverity.INFORMATIONAL, finding.severity)
+        assertEquals(SmartRecommendation.CHECK_COMPATIBILITY, finding.recommendation)
+        assertTrue(finding.explanation.contains("not a hardware failure"))
+    }
+
+    @Test fun smartIntelligenceKeepsNotTestedConfidenceAtZero() {
+        val record = AuditTestRecordEntity(inspectionId = 1, testId = "camera", testName = "Camera", category = "CAMERA", status = "NOT_TESTED", confidence = 1f)
+        val finding = SmartIntelligenceEngine.analyze(record)
+        assertEquals(0f, finding.confidence)
+        assertEquals(SmartRecommendation.COMPLETE_TEST, finding.recommendation)
+    }
+
+    @Test fun smartIntelligenceCapsGuidedConfidenceAndUsesUserConfirmation() {
+        val record = AuditTestRecordEntity(inspectionId = 1, testId = "touch", testName = "Touch", category = "DISPLAY", status = "GUIDED", details = "User confirmed", confidence = 1f)
+        val finding = SmartIntelligenceEngine.analyze(record)
+        assertEquals(0.70f, finding.confidence)
+        assertEquals(SmartRecommendation.CONFIRM_GUIDED, finding.recommendation)
+    }
+
+    @Test fun smartIntelligenceMarksMeasuredWithoutValueForAttention() {
+        val record = AuditTestRecordEntity(inspectionId = 1, testId = "battery", testName = "Battery", category = "BATTERY", status = "MEASURED")
+        assertEquals(IssueSeverity.ATTENTION, SmartIntelligenceEngine.analyze(record).severity)
+    }
+
 }

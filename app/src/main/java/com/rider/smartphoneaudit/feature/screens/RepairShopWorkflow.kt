@@ -14,6 +14,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -53,6 +55,7 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
     var serviceNotes by remember { mutableStateOf("") }
     var linkedSessionId by remember { mutableStateOf<Long?>(null) }
     var sessionMenu by remember { mutableStateOf(false) }
+    var technicianProfileMenu by remember { mutableStateOf(false) }
     var noteText by remember { mutableStateOf("") }
     var jobSearch by remember { mutableStateOf("") }
     var jobStatusFilter by remember { mutableStateOf("ALL") }
@@ -275,11 +278,25 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
         }
 
         HorizontalDivider()
-        Text(auditText("3. Service intake and repair jobs"), style = MaterialTheme.typography.titleLarge)
+        Text(auditText("3. Service intake and repair jobs"), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
         Text(selectedDeviceId?.let { id -> allDevices.firstOrNull { it.id == id }?.let { "${it.manufacturer} ${it.model}" } } ?: stringResource(R.string.select_device_for_job))
         if (selectedDeviceId != null) {
             OutlinedTextField(jobTitle, { jobTitle = it }, label = { Text(auditText("Job title")) }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(reportedIssue, { reportedIssue = it }, label = { Text(auditText("Customer-reported issue")) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            val savedTechnicians = repairs.map { it.technician.trim() }.filter { it.isNotBlank() }.distinct().sorted()
+            Box {
+                OutlinedButton(onClick = { technicianProfileMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.shop_select_technician_profile))
+                }
+                DropdownMenu(expanded = technicianProfileMenu, onDismissRequest = { technicianProfileMenu = false }) {
+                    if (savedTechnicians.isEmpty()) {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.shop_no_saved_technicians)) }, enabled = false, onClick = {})
+                    }
+                    savedTechnicians.forEach { profile ->
+                        DropdownMenuItem(text = { Text(profile) }, onClick = { technician = profile; technicianProfileMenu = false })
+                    }
+                }
+            }
             OutlinedTextField(technician, { technician = it }, label = { Text(auditText("Technician name / label")) }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(workSummary, { workSummary = it }, label = { Text(auditText("Initial work summary")) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
             OutlinedTextField(serviceNotes, { serviceNotes = it }, label = { Text(auditText("Service notes")) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
@@ -329,9 +346,10 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
             var editedNotes by remember(job.id, job.notes) { mutableStateOf(job.notes) }
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text(job.title, style = MaterialTheme.typography.titleMedium)
+                    Text(job.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.job_customer_device, customer?.name ?: stringResource(R.string.no_customer), "${device?.manufacturer.orEmpty()} ${device?.model.orEmpty()}"))
                     Text(stringResource(R.string.job_issue, job.customerReportedIssue))
+                    Text(stringResource(R.string.job_intake_date, DateFormat.getDateTimeInstance().format(Date(job.createdAt))))
                     Text(stringResource(R.string.job_status_updated, when (job.status) { "IN_PROGRESS" -> stringResource(R.string.status_in_progress); "READY" -> stringResource(R.string.status_ready); "CLOSED" -> stringResource(R.string.status_closed); else -> stringResource(R.string.status_open) }, DateFormat.getDateTimeInstance().format(Date(job.updatedAt))))
                     Text(stringResource(R.string.job_technician, job.technician.ifBlank { stringResource(R.string.not_assigned) }))
                     Text(stringResource(R.string.job_linked_inspection, job.inspectionId?.let { "#$it" } ?: stringResource(R.string.none)))
@@ -378,7 +396,7 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
         }
 
         HorizontalDivider()
-        Text(auditText("4. Technician notes"), style = MaterialTheme.typography.titleLarge)
+        Text(auditText("4. Technician notes"), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
         OutlinedTextField(noteText, { noteText = it }, label = { Text(auditText("Service / handover note")) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
         Button(
             enabled = noteText.isNotBlank() && selectedCustomerId != null,

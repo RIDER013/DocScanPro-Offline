@@ -483,4 +483,29 @@
     <string name="report_sharing_preferences">Report privacy and sharing preferences</string>
     <string name="compare_load_saved">Load this saved comparison</string>
 
+
+    <string name="dashboard_component_health">Component health overview</string>
+    <string name="dashboard_component_health_summary">Components: %1$d · Attention items: %2$d · Critical items: %3$d</string>
+    <string name="dashboard_component_item">%1$s · Checks: %2$d · Attention: %3$d · Critical: %4$d</string>
+    <string name="intelligence_summary">Inspection intelligence summary</string>
+    <string name="intelligence_summary_body">Recorded checks: %1$d · Attention: %2$d · Critical: %3$d. These are evidence summaries, not a device certification.</string>
+    <string name="intelligence_severity_info">Informational</string>
+    <string name="intelligence_severity_attention">Attention</string>
+    <string name="intelligence_severity_critical">Critical</string>
+    <string name="intelligence_confidence_high">High</string>
+    <string name="intelligence_confidence_moderate">Moderate</string>
+    <string name="intelligence_confidence_low">Low / unavailable</string>
+    <string name="intelligence_finding_meta">Component: %1$s · Confidence: %2$s (%3$d%%)</string>
+    <string name="intelligence_evidence">Evidence: %1$s</string>
+    <string name="intelligence_recommendation">Recommended next step: %1$s</string>
+    <string name="intelligence_action_review">Review the measurement, method and stated limitation.</string>
+    <string name="intelligence_action_confirm">Repeat the guided check and confirm the observation.</string>
+    <string name="intelligence_action_retest">Repeat the check under consistent conditions; save the new evidence.</string>
+    <string name="intelligence_action_compatibility">Check device compatibility; unavailable does not mean failed.</string>
+    <string name="intelligence_action_complete">Complete this check before drawing a conclusion.</string>
+    <string name="intelligence_action_professional">Have the recorded condition reviewed by a qualified technician.</string>
+    <string name="shop_select_technician_profile">Choose a saved technician profile</string>
+    <string name="shop_no_saved_technicians">No saved technician names yet</string>
+    <string name="job_intake_date">Intake created: %1$s</string>
+
 </resources>

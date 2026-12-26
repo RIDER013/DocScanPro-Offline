@@ -483,4 +483,29 @@
     <string name="report_sharing_preferences">रिपोर्ट गोपनीयता और साझा करने की सेटिंग</string>
     <string name="compare_load_saved">यह सहेजी तुलना खोलें</string>
 
+
+    <string name="dashboard_component_health">घटक की स्थिति का सारांश</string>
+    <string name="dashboard_component_health_summary">घटक: %1$d · ध्यान देने योग्य: %2$d · गंभीर: %3$d</string>
+    <string name="dashboard_component_item">%1$s · जांच: %2$d · ध्यान: %3$d · गंभीर: %4$d</string>
+    <string name="intelligence_summary">जांच इंटेलिजेंस सारांश</string>
+    <string name="intelligence_summary_body">दर्ज जांच: %1$d · ध्यान: %2$d · गंभीर: %3$d। यह साक्ष्य का सारांश है, डिवाइस प्रमाणन नहीं।</string>
+    <string name="intelligence_severity_info">जानकारी</string>
+    <string name="intelligence_severity_attention">ध्यान दें</string>
+    <string name="intelligence_severity_critical">गंभीर</string>
+    <string name="intelligence_confidence_high">उच्च</string>
+    <string name="intelligence_confidence_moderate">मध्यम</string>
+    <string name="intelligence_confidence_low">कम / अनुपलब्ध</string>
+    <string name="intelligence_finding_meta">घटक: %1$s · विश्वास स्तर: %2$s (%3$d%%)</string>
+    <string name="intelligence_evidence">साक्ष्य: %1$s</string>
+    <string name="intelligence_recommendation">अगला सुझाया कदम: %1$s</string>
+    <string name="intelligence_action_review">माप, जांच विधि और बताई गई सीमा की समीक्षा करें।</string>
+    <string name="intelligence_action_confirm">निर्देशित जांच दोहराएं और अवलोकन की पुष्टि करें।</string>
+    <string name="intelligence_action_retest">समान परिस्थितियों में जांच दोहराएं और नया साक्ष्य सहेजें।</string>
+    <string name="intelligence_action_compatibility">डिवाइस संगतता जांचें; अनुपलब्ध का अर्थ खराब नहीं है।</string>
+    <string name="intelligence_action_complete">निष्कर्ष निकालने से पहले यह जांच पूरी करें।</string>
+    <string name="intelligence_action_professional">दर्ज स्थिति की योग्य तकनीशियन से जांच करवाएं।</string>
+    <string name="shop_select_technician_profile">सहेजी गई तकनीशियन प्रोफ़ाइल चुनें</string>
+    <string name="shop_no_saved_technicians">अभी कोई तकनीशियन नाम सहेजा नहीं गया</string>
+    <string name="job_intake_date">इंटेक बनाया गया: %1$s</string>
+
 </resources>

@@ -68,11 +68,20 @@ fun DashboardScreen(db: AuditDatabase, navigate: (String) -> Unit) {
     val attempted = records.count { it.status != "UNAVAILABLE" && it.status != "NOT_TESTED" }
     val completion = if (applicable == 0) 0 else (attempted * 100 / applicable)
     val incompleteSessions = sessions.count { !it.isCompleted }
+    val findings = remember(records) { records.map(SmartIntelligenceEngine::analyze) }
+    val attentionCount = findings.count { it.severity == IssueSeverity.ATTENTION }
+    val criticalCount = findings.count { it.severity == IssueSeverity.CRITICAL }
     AuditPage(stringResource(R.string.dashboard_title), stringResource(R.string.dashboard_subtitle), navigate) {
         AuditCard(stringResource(R.string.this_device), "${Build.MANUFACTURER} ${Build.MODEL}\nAndroid ${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT}")
         AuditCard(stringResource(R.string.inspection_history), stringResource(R.string.saved_sessions_profiles, sessions.size, devices.size))
         AuditCard(stringResource(R.string.dashboard_evidence_summary), stringResource(R.string.dashboard_evidence_counts, measured, guided, inconclusive, unavailable, notTested))
         AuditCard(stringResource(R.string.dashboard_recorded_progress), stringResource(R.string.dashboard_completion, attempted, applicable, completion))
+        AuditCard(stringResource(R.string.dashboard_component_health), stringResource(R.string.dashboard_component_health_summary, findings.map { it.component }.distinct().size, attentionCount, criticalCount))
+        findings.groupBy { it.component }.toSortedMap().forEach { (component, items) ->
+            val componentAttention = items.count { it.severity == IssueSeverity.ATTENTION }
+            val componentCritical = items.count { it.severity == IssueSeverity.CRITICAL }
+            Text(stringResource(R.string.dashboard_component_item, component, items.size, componentAttention, componentCritical), style = MaterialTheme.typography.bodyMedium)
+        }
         if (incompleteSessions > 0) {
             Text(stringResource(R.string.dashboard_incomplete_sessions, incompleteSessions), color = MaterialTheme.colorScheme.error)
         }
@@ -197,22 +206,39 @@ fun SmartIntelligenceScreen(db: AuditDatabase, navigate: (String) -> Unit) {
         sessions.forEach { session ->
             OutlinedButton(onClick = { selected = session.id }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.session_button, session.id, session.title)) }
         }
+        if (results.isNotEmpty()) {
+            val findings = results.map(SmartIntelligenceEngine::analyze)
+            val attention = findings.count { it.severity == IssueSeverity.ATTENTION }
+            val critical = findings.count { it.severity == IssueSeverity.CRITICAL }
+            AuditCard(stringResource(R.string.intelligence_summary), stringResource(R.string.intelligence_summary_body, findings.size, attention, critical))
+        }
         results.forEach { record ->
-            val statusLabel = when (record.status) {
-                "MEASURED" -> stringResource(R.string.status_measured)
-                "GUIDED" -> stringResource(R.string.status_guided)
-                "INCONCLUSIVE" -> stringResource(R.string.status_inconclusive)
-                "UNAVAILABLE" -> stringResource(R.string.status_unavailable)
-                else -> stringResource(R.string.status_not_tested)
+            val finding = SmartIntelligenceEngine.analyze(record)
+            val severityLabel = when (finding.severity) {
+                IssueSeverity.INFORMATIONAL -> stringResource(R.string.intelligence_severity_info)
+                IssueSeverity.ATTENTION -> stringResource(R.string.intelligence_severity_attention)
+                IssueSeverity.CRITICAL -> stringResource(R.string.intelligence_severity_critical)
             }
-            val explanation = when (record.status) {
-                "MEASURED" -> stringResource(R.string.explain_measured, record.measuredValue?.toString() ?: stringResource(R.string.value_not_supplied), record.unit.orEmpty(), record.limitation)
-                "GUIDED" -> stringResource(R.string.explain_guided, record.details)
-                "INCONCLUSIVE" -> stringResource(R.string.explain_inconclusive, record.limitation)
-                "UNAVAILABLE" -> stringResource(R.string.explain_unavailable)
-                else -> stringResource(R.string.explain_not_tested)
+            val confidenceLabel = when {
+                finding.confidence >= 0.75f -> stringResource(R.string.intelligence_confidence_high)
+                finding.confidence >= 0.40f -> stringResource(R.string.intelligence_confidence_moderate)
+                else -> stringResource(R.string.intelligence_confidence_low)
             }
-            AuditCard(record.testName + " · " + statusLabel, explanation)
+            val recommendation = when (finding.recommendation) {
+                SmartRecommendation.REVIEW_MEASUREMENT -> stringResource(R.string.intelligence_action_review)
+                SmartRecommendation.CONFIRM_GUIDED -> stringResource(R.string.intelligence_action_confirm)
+                SmartRecommendation.RETEST -> stringResource(R.string.intelligence_action_retest)
+                SmartRecommendation.CHECK_COMPATIBILITY -> stringResource(R.string.intelligence_action_compatibility)
+                SmartRecommendation.COMPLETE_TEST -> stringResource(R.string.intelligence_action_complete)
+                SmartRecommendation.PROFESSIONAL_REVIEW -> stringResource(R.string.intelligence_action_professional)
+            }
+            AuditCard(
+                record.testName + " · " + severityLabel,
+                finding.explanation + "\n" +
+                    stringResource(R.string.intelligence_finding_meta, finding.component, confidenceLabel, (finding.confidence * 100).toInt()) + "\n" +
+                    stringResource(R.string.intelligence_evidence, finding.evidenceSummary) + "\n" +
+                    stringResource(R.string.intelligence_recommendation, recommendation)
+            )
         }
         AuditCard(stringResource(R.string.trust_rule), stringResource(R.string.trust_rule_body))
     }
