@@ -60,13 +60,14 @@ private fun CameraDiagnosticCard(context: Context) {
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
     var lensFacing by remember { mutableIntStateOf(CameraSelector.LENS_FACING_BACK) }
+    var cameraTestActive by remember { mutableStateOf(false) }
     var cameraProvider by remember { mutableStateOf<ProcessCameraProvider?>(null) }
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
     var status by remember { mutableStateOf(context.getString(R.string.camera_test_not_run)) }
     val previewView = remember { PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER } }
 
-    DisposableEffect(granted, lensFacing, lifecycleOwner) {
-        if (granted) {
+    DisposableEffect(granted, lensFacing, lifecycleOwner, cameraTestActive) {
+        if (granted && cameraTestActive) {
             val future = ProcessCameraProvider.getInstance(context)
             future.addListener({
                 try {
@@ -93,17 +94,22 @@ private fun CameraDiagnosticCard(context: Context) {
 
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (granted) {
-                AndroidView(factory = { previewView }, modifier = Modifier.fillMaxWidth().height(190.dp))
-            } else {
-                Text(auditText("Camera permission is required only while running this test."))
+            RiderAiTestGuide("Front / rear camera", listOf("Camera test start karanyapurvi lens swachh kara.", "Allow camera permission dabun permission dya.", "Start camera preview dabun live image paha.", "Switch to front / rear dabun donhi camera तपासा.", "Test capture dabun temporary capture hotoy ka paha; nantar Stop preview kara."), "Preview stable aahe ka, focus hotoy ka, front/rear lens madhun image yetey ka.", "Capture file tatpurti cache madhye tayar hote ani delete keli jate; photo report madhye save hot nahi.")
+            if (!granted) {
+                Text(auditText("Camera preview only runs while this test is active."))
                 Button(onClick = { permission.launch(Manifest.permission.CAMERA) }) { Text(auditText("Allow camera for test")) }
             }
+            if (granted && !cameraTestActive) {
+                Button(onClick = { cameraTestActive = true }) { Text(auditText("Start camera preview")) }
+            }
+            if (granted && cameraTestActive) {
+                AndroidView(factory = { previewView }, modifier = Modifier.fillMaxWidth().height(190.dp))
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(enabled = granted, onClick = {
+                OutlinedButton(enabled = granted && cameraTestActive, onClick = {
                     lensFacing = if (lensFacing == CameraSelector.LENS_FACING_BACK) CameraSelector.LENS_FACING_FRONT else CameraSelector.LENS_FACING_BACK
                 }) { Text(if (lensFacing == CameraSelector.LENS_FACING_BACK) "Switch to front" else "Switch to rear") }
-                Button(enabled = granted && imageCapture != null, onClick = {
+                Button(enabled = granted && cameraTestActive && imageCapture != null, onClick = {
                     val capture = imageCapture ?: return@Button
                     val temp = File(context.cacheDir, "audit-camera-${System.currentTimeMillis()}.jpg")
                     val options = OutputFileOptions.Builder(temp).build()
@@ -119,6 +125,7 @@ private fun CameraDiagnosticCard(context: Context) {
                     })
                 }) { Text(auditText("Test capture")) }
             }
+            if (granted && cameraTestActive) OutlinedButton(onClick = { cameraTestActive = false }) { Text(auditText("Stop preview")) }
             Text(status, style = MaterialTheme.typography.bodySmall)
             Text(auditText("No image is retained in inspection history or reports."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -147,6 +154,7 @@ private fun MicrophoneDiagnosticCard(context: Context) {
 
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            RiderAiTestGuide("Microphone", listOf("Quiet room madhye ja ani phone cha microphone port mokla theva.", "Allow microphone permission dabun permission dya.", "Start recording dabun kahi shabda bola.", "Stop dabun recording purn kara.", "Play recording dabun tumcha awaz spashta aikू yeto ka check kara."), "Playback madhye awaz spashta aahe ka, cut/crackle aahe ka.", "Recording temporary app cache madhye aste ani screen sodlyavar delete hote.")
             Text(auditText("Record a short sample, then play it back to check microphone input and the active audio output."))
             if (!granted) {
                 Button(onClick = { permission.launch(Manifest.permission.RECORD_AUDIO) }) { Text(auditText("Allow microphone for test")) }
