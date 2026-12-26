@@ -257,32 +257,12 @@ fun RepairIntelligenceScreen(db: AuditDatabase, navigate: (String) -> Unit) {
 }
 
 @Composable
-fun RepairShopScreen(db: AuditDatabase, navigate: (String) -> Unit) {
-    val customers by db.customerDao().observeAll().collectAsState(initial = emptyList())
-    val repairs by db.repairRecordDao().observeAll().collectAsState(initial = emptyList())
-    var name by remember { mutableStateOf("") }
-    var phone by remember { mutableStateOf("") }
-    var note by remember { mutableStateOf("") }
-    val scope = rememberCoroutineScope()
-    AuditPage("Repair Shop Mode", "Local customer records, repair notes and device-linked service history.", navigate) {
-        OutlinedTextField(name, { name = it }, label = { Text("Customer name") }, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(phone, { phone = it }, label = { Text("Contact (optional)") }, modifier = Modifier.fillMaxWidth())
-        Button(onClick = {
-            if (name.isNotBlank()) scope.launch { db.customerDao().insert(CustomerEntity(name = name.trim(), phone = phone.trim())); name = ""; phone = "" }
-        }, modifier = Modifier.fillMaxWidth()) { Text("Save customer locally") }
-        Text("${customers.size} customers")
-        customers.forEach { AuditCard(it.name, if (it.phone.isBlank()) "Contact not supplied" else it.phone) }
-        HorizontalDivider()
-        OutlinedTextField(note, { note = it }, label = { Text("Technician note") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
-        Button(onClick = {
-            if (note.isNotBlank()) scope.launch { db.technicianNoteDao().insert(TechnicianNoteEntity(note = note.trim())); note = "" }
-        }, modifier = Modifier.fillMaxWidth()) { Text("Save technician note") }
-        Text("${repairs.size} repair records · ${customers.size} customer records")
-    }
+fun RepairShopScreen(db: AuditDatabase, context: Context, navigate: (String) -> Unit) {
+    RepairShopWorkflowScreen(db, context, navigate)
 }
 
 @Composable
-fun SettingsQualityScreen(repository: SettingsRepository, navigate: (String) -> Unit) {
+fun SettingsQualityScreen(db: AuditDatabase, repository: SettingsRepository, context: Context, navigate: (String) -> Unit) {
     val settings by repository.settings.collectAsState(initial = AppSettings())
     val scope = rememberCoroutineScope()
     AuditPage("Settings & Quality Review", "Privacy, offline preferences, accessibility-ready display and release checklist.", navigate) {
@@ -301,8 +281,9 @@ fun SettingsQualityScreen(repository: SettingsRepository, navigate: (String) -> 
         SettingToggle("Sound feedback", settings.soundEnabled) { scope.launch { repository.setSound(it) } }
         SettingToggle("Haptic feedback", settings.hapticsEnabled) { scope.launch { repository.setHaptics(it) } }
         SettingToggle("Offline preference", settings.offlineMode) { scope.launch { repository.setOffline(it) } }
-        AuditCard("Privacy", "Current source declares no INTERNET, CAMERA, RECORD_AUDIO or location permission. No such permissions are required by the current checks.")
-        AuditCard("Data management", "Customer, device and inspection records are stored locally in Room. Uninstalling the app removes app-local data. Backup/restore is not yet implemented.")
+        AuditCard("Privacy", "Camera and microphone permissions are requested only when their guided hardware tests are started. No account or cloud service is required for local inspection and shop records.")
+        AuditCard("Data management", "Customer, device, inspection and repair records are stored locally in Room. Use the backup controls below to export, merge or replace records.")
+        LocalBackupControls(db, context)
         Text("Release acceptance checklist", style = MaterialTheme.typography.titleLarge)
         listOf(
             "Functional checks reviewed on physical devices",

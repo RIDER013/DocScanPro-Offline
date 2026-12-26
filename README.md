@@ -439,16 +439,16 @@ The first native Android source implementation is now present on the `main` bran
 4. Smart Intelligence: local explanations for saved test records.
 5. Device Passport: creates a local PDF report and opens Android sharing.
 6. Repair Intelligence: compares matching saved test records across two sessions for the same device.
-7. Repair Shop: local customer records and technician notes.
+7. Repair Shop: customer/device profiles, inspection-linked service jobs, technician/work notes, status progression, acknowledgement records, search/filter, PDF handover reports and linked deletion.
 8. Settings & Quality: preferences, privacy notes and a release acceptance checklist.
 
 ### Known implementation limits — not release-ready
 - Camera front/rear preview and temporary capture verification are implemented with CameraX; temporary captures are deleted immediately and are not added to reports. Microphone recording and in-app playback verification are implemented with explicit runtime permission and user controls. Touch diagnostics include a tap-coverage grid, concurrent pointer counting and transform gesture feedback. Hardware outcomes remain user/device dependent and are not certified automatically.
 - Sensor status currently indicates sensor presence, not calibrated sensor performance.
-- Repair Shop currently stores customers and technician notes; full customer-device-job lifecycle, acknowledgements, search/filter and validated backup/restore remain to be implemented.
+- Repair Shop now supports customer profiles, multiple linked devices, inspection history, service intake, job status progression, technician/work notes, customer acknowledgement timestamps, searchable/status-filtered job lists, customer-ready PDF reports and linked-record deletion. Local JSON backup/restore supports validated merge with ID remapping or explicit replace, within a Room transaction. Physical-device and data-recovery acceptance tests are still required.
 - Settings are persisted, but app-wide language switching and light/system theme application are not yet wired. The offline preference is not a network firewall.
 - PDF export is an initial report path; report preview, configurable redaction, QR payload and complete pagination/large-report handling need further validation.
-- Database migrations, automated privacy/network verification, accessibility review, API/device matrix and physical-device tests remain required.
+- Room v1→v2 migration and transactional local backup/restore are implemented; migration/restore recovery, automated privacy/network verification, accessibility review, API/device matrix and physical-device tests remain to be validated.
 - Release readiness must remain **NOT VERIFIED** until these items are implemented and tested. No hardware test may be represented as passed unless it was actually performed.
 
 The implementation is a working foundation and initial module integration, not a claim that every feature in Section 12 is complete.

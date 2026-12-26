@@ -23,6 +23,6 @@ fun createModuleScreenRegistry(
     "smart_intelligence" to { navigate -> SmartIntelligenceScreen(database, navigate) },
     "device_passport" to { navigate -> DevicePassportScreen(database, context, navigate) },
     "repair_intelligence" to { navigate -> RepairIntelligenceScreen(database, navigate) },
-    "repair_shop" to { navigate -> RepairShopScreen(database, navigate) },
-    "settings_quality" to { navigate -> SettingsQualityScreen(settingsRepository, navigate) }
+    "repair_shop" to { navigate -> RepairShopScreen(database, context, navigate) },
+    "settings_quality" to { navigate -> SettingsQualityScreen(database, settingsRepository, context, navigate) }
 )
