@@ -95,7 +95,13 @@ fun HardwareInspectionScreen(db: AuditDatabase, context: Context, navigate: (Str
                     running = true
                     try {
                         val deviceId = db.deviceDao().insert(
-                            DeviceEntity(Build.MANUFACTURER.orEmpty(), Build.MODEL.orEmpty(), Build.DEVICE.orEmpty(), Build.VERSION.RELEASE.orEmpty(), Build.VERSION.SDK_INT)
+                            DeviceEntity(
+                                manufacturer = Build.MANUFACTURER.orEmpty(),
+                                model = Build.MODEL.orEmpty(),
+                                deviceName = Build.DEVICE.orEmpty(),
+                                androidVersion = Build.VERSION.RELEASE.orEmpty(),
+                                sdkVersion = Build.VERSION.SDK_INT
+                            )
                         )
                         val inspectionId = db.inspectionDao().insert(
                             InspectionSessionEntity(deviceId = deviceId, title = "Device inspection ${DateFormat.getDateTimeInstance().format(Date())}")
