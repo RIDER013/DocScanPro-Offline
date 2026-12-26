@@ -226,3 +226,194 @@ Before implementation is considered ready:
 ---
 
 **Current repository state:** This README is the product research and planning document. The previous DocScanPro implementation is intentionally removed from the current branch as part of the approved project reset. Historical Git commits remain in repository history.
+
+
+## 12. Detailed product feature specification
+
+This section records the complete proposed application feature scope so that future planning and implementation can resume from this document without relying on chat history. Each feature must be implemented only where Android/device capabilities permit it, and must follow the evidence and honesty rules above.
+
+### 12.1 Smart Dashboard
+- Device identity overview: manufacturer, model, Android version and other non-sensitive system details available to the app.
+- Inspection health summary showing the count of passed, attention-needed, inconclusive, unavailable and not-tested checks.
+- Overall inspection progress with clear completion percentage based only on applicable checks.
+- Quick actions to start a full inspection, run an individual test, open the Device Passport and compare inspection sessions.
+- Recent inspection sessions and recently viewed device records.
+- Attention alerts for recorded issues, incomplete inspections and checks that should be repeated.
+- Battery and storage overview using only values exposed by Android.
+- Short plain-language summary explaining what the dashboard can and cannot conclude.
+
+### 12.2 Hardware Inspection Center
+
+**Display and touch**
+- Display colour checks using full-screen colour panels.
+- Brightness/visibility check with guided user confirmation.
+- Touch-screen coverage check using a touch grid.
+- Multi-touch check where supported.
+- Guided visual inspection notes for visible display irregularities.
+- Record user-confirmed observations; do not claim automated dead-pixel or burn-in certification.
+
+**Camera and flash**
+- Front-camera preview and capture check.
+- Rear-camera preview and capture check, including available camera lenses where practical.
+- Flashlight/torch operation check where supported.
+- Save only test status and optional user-selected evidence; do not silently retain camera images.
+
+**Audio and haptics**
+- Microphone recording and playback check with explicit permission.
+- Speaker playback check.
+- Earpiece/receiver check where the device supports a suitable route.
+- Volume-button guided check where practical.
+- Vibration/haptic motor check where supported.
+- Clear user controls to stop playback and finish each test.
+
+**Sensors and physical features**
+- Proximity sensor check, if present.
+- Ambient-light sensor check, if present.
+- Accelerometer check, if present.
+- Gyroscope check, if present.
+- Magnetometer/compass check, if present.
+- Orientation and motion response checks based on available sensor data.
+- Fingerprint hardware availability detection; do not attempt to read, store or validate fingerprint templates.
+- Other sensor discovery through runtime capability detection.
+- Missing hardware must be labelled “Unavailable / Not present”, not “Failed”.
+
+**Connectivity and controls**
+- Wi-Fi capability/status information using permitted Android APIs.
+- Bluetooth capability/status information using permitted Android APIs.
+- Mobile network/SIM information only where Android exposes it and permissions/policy allow it.
+- GPS/location capability check only with clear permission and user action; no background location collection.
+- USB/charging connection state where exposed.
+- Physical button checks as guided/manual checks where reliable automated access is unavailable.
+
+### 12.3 Device Intelligence
+- Manufacturer, brand, model and device name where exposed.
+- Android version, API level, build information and security patch level where exposed.
+- CPU architecture, processor information and available core details.
+- RAM totals/availability where exposed.
+- Internal storage capacity and available space.
+- Display resolution, density and refresh-rate information where exposed.
+- Battery level, charging state, health/status, temperature, voltage and cycle count only when the device/API exposes them.
+- Thermal status and supported temperature readings where available.
+- Charging source/type information where available.
+- Network/connectivity capability summary.
+- Installed sensor and hardware capability inventory.
+- Camera capability inventory where supported.
+- Permission and API availability status for each diagnostic family.
+- Clear source labels distinguishing Android-reported values from user-entered observations.
+- No fabricated values or unsupported battery-health percentages.
+
+### 12.4 RIDER Smart Intelligence
+- Offline rules-based explanation engine driven by recorded test results and device capability data.
+- Plain-language explanation for every result.
+- Component-wise condition summary.
+- Evidence-based issue identification with severity labels such as Informational, Attention and Critical only where defensible.
+- Practical next-step guidance tied to the actual finding.
+- Explanation of inconclusive, unavailable and not-tested results.
+- Missing-test and incomplete-inspection reminders.
+- Confidence/limitations notes that explain why a result may not be definitive.
+- Transparent inspection summary; any overall score must disclose its inputs, exclusions and calculation method.
+- No cloud AI/API requirement in the initial release.
+- No claim of generative AI unless a real generative capability is later added and clearly disclosed.
+
+### 12.5 RIDER Device Passport and Reports
+- Unique inspection/session ID.
+- Device summary and inspection date/time.
+- App version and report-generation timestamp.
+- Inspection mode and inspection completion summary.
+- Full test-by-test results with status, method and available measurement.
+- User-confirmed observations and technician notes.
+- Unsupported, unavailable, skipped and inconclusive checks shown explicitly.
+- Component-wise findings and recommendations.
+- PDF export with clear, readable layout.
+- QR code linking to or encoding a locally shareable report reference; do not imply cloud hosting when none exists.
+- Android Sharesheet support for user-controlled sharing.
+- Preview before export/share.
+- User control over included identifiers, notes and evidence.
+- Report integrity metadata such as inspection ID, creation time and app version.
+- Clear disclaimer: report records checks performed at a specific time and is not a manufacturer certificate or guarantee of future condition.
+
+### 12.6 Repair Intelligence and Inspection Comparison
+- Save multiple inspection sessions against the same device record.
+- Dedicated “Before Repair” and “After Repair” inspection flow.
+- Compare matching component tests between selected sessions.
+- Highlight improved, unchanged, worsened, newly detected, not retested and unavailable items.
+- Compare recorded measurements where the same measurement and method exist.
+- Display dates and session IDs for both sides of a comparison.
+- Technician repair notes and work summary.
+- Retest reminders and follow-up inspection records.
+- Device-specific chronological inspection and repair timeline.
+- Never infer causation solely from two different inspection results; describe observed differences only.
+
+### 12.7 Repair Shop Mode
+- Create and manage local customer profiles.
+- Create and manage multiple device records per customer.
+- Link every inspection session to the correct customer/device when shop mode is used.
+- Technician name/profile label where configured.
+- Technician notes, customer-reported issue and service notes.
+- Inspection intake and handover workflow.
+- Customer acknowledgement field that records acknowledgement only, not a legally binding certification.
+- Customer-wise and device-wise inspection history.
+- Search, sort and filter customers, devices and sessions.
+- Generate and share customer-ready Device Passport reports.
+- Local backup and restore for app records, with clear overwrite/merge behaviour and validation.
+- No mandatory account, server or subscription dependency in the initial offline-first scope.
+- Protect locally stored customer information and provide deletion controls.
+
+### 12.8 App Settings, Accessibility and Help
+- Language selection: English and Hindi for the initial planned language set; keep text resources ready for future translations.
+- Light and dark appearance modes.
+- Consistent RIDER-branded visual design with clear status colours and readable typography.
+- Optional sound and haptic feedback controls.
+- Permission explanation and permission-status screen.
+- Privacy information and data-management screen.
+- Local data export, backup, restore and delete controls.
+- Report-sharing preferences.
+- Help/tutorial content for each guided test.
+- App version, open-source/third-party notices where applicable, and support/about screen.
+- Accessible touch targets, screen-reader labels, contrast and scalable text.
+- No unnecessary permission requests or hidden data collection.
+
+### 12.9 Core system engines and shared services
+1. **Capability Detection Engine:** Detects available hardware, sensors, Android APIs and permissions at runtime; marks unsupported checks unavailable.
+2. **Test Reliability Engine:** Tracks test method, source, timestamp, completion, user confirmation and limitations; prevents skipped/blocked tests from becoming passes.
+3. **Result Classification Engine:** Applies consistent status and severity rules across all modules.
+4. **Inspection Comparison Engine:** Matches compatible results across sessions and reports differences without unsupported causal claims.
+5. **Report Integrity Engine:** Adds stable inspection identifiers, timestamps, app version and report metadata; clearly distinguishes original records from exported copies.
+6. **Local Data Engine:** Manages Room entities, relationships, migrations, backup and restore validation.
+7. **Privacy and Permission Engine:** Enforces user-controlled permissions, data minimisation, report redaction and local deletion.
+8. **Offline Intelligence Engine:** Produces deterministic explanations from local rules and recorded evidence without a network/API dependency.
+9. **Navigation and Design System:** Shared Compose components, consistent status presentation, reusable test instructions and adaptive layouts.
+10. **Logging and Error Handling:** Safe diagnostic logging without exposing sensitive customer/device identifiers.
+
+### 12.10 Data model to plan for
+The implementation design should account for these logical records, with final schema and relationships reviewed before coding:
+- Device: internal app ID, display identity, capability snapshot and user-assigned label.
+- Customer: internal app ID and minimum contact/profile details chosen by the shop user.
+- InspectionSession: session ID, device/customer link, mode, timestamps, app version and completion state.
+- TestDefinition: stable test key, category, supported capability and test-method metadata.
+- TestResult: session/test link, status, method, measured values, user confirmation, timestamp and limitation notes.
+- EvidenceReference: optional user-approved local evidence metadata and file reference.
+- RepairRecord: device/session links, repair date, technician notes and work summary.
+- ComparisonRecord: selected session pair and computed result differences.
+- AppPreferences: language, theme, sound/haptics and user settings.
+- ReportRecord: inspection link, report metadata and export history where appropriate.
+
+### 12.11 Quality, security and acceptance requirements
+- Native Android implementation using Kotlin, Jetpack Compose and Material 3.
+- Offline-first operation for core device information, guided tests, local history, comparisons and report generation.
+- Room for structured local records and DataStore for preferences.
+- Android 7+ is the intended minimum compatibility direction, subject to final API/dependency review; newer Android versions must be tested as well.
+- Runtime capability detection rather than assumptions based on a single test phone.
+- Handle permission denial, hardware absence, app interruption, rotation and lifecycle changes safely.
+- No test may be marked passed if it was skipped, blocked, unsupported or inconclusive.
+- No fake battery health, fake sensor data, fabricated measurements or misleading universal scores.
+- Validate backup/restore, report export, sharing, data deletion and database migrations.
+- Keep customer data local by default and never include sensitive identifiers in reports unless the user explicitly chooses and the platform permits it.
+- Provide clear empty states, loading states, error states and recovery guidance.
+- Add unit tests for classification, scoring (if retained), comparison and report metadata; add device-level validation for hardware workflows.
+- Maintain documentation for setup, architecture, permissions, supported tests, known limitations, build steps and marketplace customization.
+- Do not start a release build until the approved feature set is implemented and reviewed against its acceptance criteria.
+
+### 12.12 Scope-control rule
+This feature specification is the planning baseline for Smartphone Audit. Before implementation, convert every feature into an implementation checklist with acceptance criteria and capability-dependent behaviour. If a feature cannot be supported reliably on a given device or Android version, implement an honest unavailable/inconclusive state rather than simulating success. Any scope change should be documented here before it is treated as part of the product.
+
