@@ -53,6 +53,8 @@ import androidx.core.content.ContextCompat
 import com.rider.smartphoneaudit.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import android.os.SystemClock
+import androidx.compose.runtime.mutableLongStateOf
 
 @Composable
 fun AdditionalHardwareDiagnostics(context: Context) {
@@ -132,15 +134,20 @@ fun AdditionalHardwareDiagnostics(context: Context) {
     }
     var sensorTestRunning by remember { mutableStateOf(false) }
     val sensorSamples = remember { mutableStateMapOf<Int, String>() }
+    val lastSensorUiUpdate = remember { mutableLongStateOf(0L) }
     DisposableEffect(sensorTestRunning) {
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
-                sensorSamples[event.sensor.type] = event.values.take(3).joinToString { String.format("%.2f", it) }
+                val now = SystemClock.elapsedRealtime()
+                if (now - lastSensorUiUpdate.longValue >= 250L) {
+                    lastSensorUiUpdate.longValue = now
+                    sensorSamples[event.sensor.type] = event.values.take(3).joinToString { String.format("%.2f", it) }
+                }
             }
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
         }
         if (sensorTestRunning) monitoredSensors.forEach {
-            sensorManager.registerListener(listener, it, SensorManager.SENSOR_DELAY_NORMAL)
+            sensorManager.registerListener(listener, it, SensorManager.SENSOR_DELAY_UI)
         }
         onDispose { sensorManager.unregisterListener(listener) }
     }
@@ -153,6 +160,7 @@ fun AdditionalHardwareDiagnostics(context: Context) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.flashlight_test), style = MaterialTheme.typography.titleMedium)
+                RiderAiTestGuide("Flash / torch", listOf("Phone unlock theva ani flash chya samor kahi adthala nasu de.", "Allow camera permission dabun permission de, jar vicharle tar.", "Turn flashlight on dab. Flash prakash detoy ka te paha.", "Turn flashlight off dabun test sampav."), "Flash lagech on/off hoto ka, flicker kiwa error disto ka.", "Flash LED nasel tar Unavailable; permission deny keli tar test complete hot nahi.")
                 if (flashCameraId == null) {
                     Text(stringResource(R.string.flashlight_unavailable))
                 } else if (!cameraGranted) {
@@ -166,6 +174,7 @@ fun AdditionalHardwareDiagnostics(context: Context) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.audio_output_tests), style = MaterialTheme.typography.titleMedium)
+                RiderAiTestGuide("Speaker ani earpiece", listOf("Media volume madhyam patalivar theva ani silent mode check kara.", "Test speaker dabun phone cha loudspeaker aika.", "Test earpiece dabun receiver madhun beep yeto ka aika.", "Awaz spashta, crackle, khup kami kiwa bilkul nahi he lakshat theva."), "Donhi audio routes madhun awaz yeto ka; user confirmation avashyak aahe.", "Beep play zala mhanje speaker quality automatically pass hot nahi.")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { playAudioTone(AudioManager.STREAM_MUSIC, context.getString(R.string.speaker_tone_played)) }) { Text(stringResource(R.string.test_speaker)) }
                     OutlinedButton(onClick = { playAudioTone(AudioManager.STREAM_VOICE_CALL, context.getString(R.string.earpiece_tone_played)) }) { Text(stringResource(R.string.test_earpiece)) }
@@ -177,6 +186,7 @@ fun AdditionalHardwareDiagnostics(context: Context) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.vibration_test), style = MaterialTheme.typography.titleMedium)
+                RiderAiTestGuide("Vibration / haptics", listOf("Phone silent mode madhye asla tari vibration setting on aahe ka paha.", "Play vibration dab.", "Phone haatat dharun vibration janavte ka check kara.", "Vibration nasel tar settings madhil haptics ani device support punha check kara."), "Vibration janavte ka ani anavashyak awaz/garam hone hot nahi na.", "Hardware support nasel tar unavailable; user observation guided result aahe.")
                 Button(onClick = {
                     if (!vibrator.hasVibrator()) {
                         vibrationMessage = context.getString(R.string.vibration_unavailable)
@@ -195,6 +205,7 @@ fun AdditionalHardwareDiagnostics(context: Context) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.volume_buttons_test), style = MaterialTheme.typography.titleMedium)
+                RiderAiTestGuide("Volume ani power buttons", listOf("Activate volume test dabun ya screen la focus dya.", "Physical Volume Up dab ani detected message paha.", "Physical Volume Down dab ani detected message paha.", "Power/lock button ekda dabun screen lock/wake hotoy ka manually check kara; app tyacha event capture karat nahi."), "Volume Up/Down event detect hotat ka; power button lock/wake karto ka.", "Power button cha test manual aahe. System key events mule kahi devices var volume event detect honar nahi.")
                 OutlinedButton(
                     onClick = { focusRequester.requestFocus(); volumeMessage = context.getString(R.string.press_volume_buttons_now) },
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester).onPreviewKeyEvent { event ->
@@ -214,6 +225,7 @@ fun AdditionalHardwareDiagnostics(context: Context) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.live_sensor_tests), style = MaterialTheme.typography.titleMedium)
+                RiderAiTestGuide("Sensors: proximity, light, accelerometer, gyroscope, compass", listOf("Start sensor test dab.", "Phone haluvar tilt kara; accelerometer values badaltat ka paha.", "Phone haluvar firva; gyroscope values badaltat ka paha.", "Compass/magnetometer values badaltat ka paha; metal objects pasun dur raha.", "Proximity sensor javal haat ana ani dur kara; light sensor samor savli kara."), "Pratyek supported sensor sathi live values yetat ka ani halchal/ प्रकाश badalalyavar values badaltat ka.", "Sensor presence mhanje sensor working certification nahi; readings device-specific astat.")
                 Button(onClick = { sensorTestRunning = !sensorTestRunning }) {
                     Text(if (sensorTestRunning) stringResource(R.string.stop_sensor_test) else stringResource(R.string.start_sensor_test))
                 }
