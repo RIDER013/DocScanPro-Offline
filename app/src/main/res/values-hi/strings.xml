@@ -176,4 +176,20 @@
     <string name="explain_inconclusive">जांच से विश्वसनीय निष्कर्ष नहीं मिल सका। %1$s</string>
     <string name="explain_unavailable">यह जांच इस डिवाइस या वर्तमान Android API के माध्यम से उपलब्ध नहीं है।</string>
     <string name="explain_not_tested">यह जांच पूरी नहीं की गई है।</string>
+    <string name="completed">पूरा हुआ</string>
+    <string name="in_progress">जारी है</string>
+    <string name="session_summary">सत्र #%1$d · %2$s · %3$s</string>
+    <string name="session_button">सत्र #%1$d · %2$s</string>
+    <string name="inspection_number">जांच #%1$d</string>
+    <string name="inspection_session_state">%1$s · %2$s</string>
+    <string name="compare_latest_sessions">हाल के सत्रों की तुलना करें · डिवाइस #%1$d</string>
+    <string name="second_inspection_required">इस डिवाइस के लिए दूसरी जांच आवश्यक है।</string>
+    <string name="comparing_sessions">सत्र #%1$d और #%2$d की तुलना हो रही है।</string>
+    <string name="share_device_passport">डिवाइस पासपोर्ट साझा करें</string>
+    <string name="report_disclaimer_body">यह रिपोर्ट एक विशेष समय पर की गई जांच दर्ज करती है। यह निर्माता का प्रमाणपत्र या भविष्य की स्थिति की गारंटी नहीं है।</string>
+    <string name="passport_pdf_brand">स्मार्टफोन ऑडिट by RIDER</string>
+    <string name="passport_pdf_title">डिवाइस पासपोर्ट · जांच #%1$d</string>
+    <string name="pdf_device">डिवाइस: %1$s</string>
+    <string name="pdf_android">Android: %1$s · API %2$d</string>
+    <string name="pdf_date">तारीख: %1$s</string>
 </resources>

@@ -176,4 +176,20 @@
     <string name="explain_inconclusive">The check could not reach a reliable conclusion. %1$s</string>
     <string name="explain_unavailable">This check is not available on this device or through the current Android API.</string>
     <string name="explain_not_tested">This check has not been completed.</string>
+    <string name="completed">Completed</string>
+    <string name="in_progress">In progress</string>
+    <string name="session_summary">Session #%1$d · %2$s · %3$s</string>
+    <string name="session_button">Session #%1$d · %2$s</string>
+    <string name="inspection_number">Inspection #%1$d</string>
+    <string name="inspection_session_state">%1$s · %2$s</string>
+    <string name="compare_latest_sessions">Compare latest sessions · device #%1$d</string>
+    <string name="second_inspection_required">A second inspection for this device is required.</string>
+    <string name="comparing_sessions">Comparing session #%1$d with #%2$d.</string>
+    <string name="share_device_passport">Share Device Passport</string>
+    <string name="report_disclaimer_body">This report records checks performed at a specific time. It is not a manufacturer certificate or a guarantee of future device condition.</string>
+    <string name="passport_pdf_brand">SMARTPHONE AUDIT by RIDER</string>
+    <string name="passport_pdf_title">DEVICE PASSPORT · Inspection #%1$d</string>
+    <string name="pdf_device">Device: %1$s</string>
+    <string name="pdf_android">Android: %1$s · API %2$d</string>
+    <string name="pdf_date">Date: %1$s</string>
 </resources>

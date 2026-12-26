@@ -62,7 +62,10 @@ fun DashboardScreen(db: AuditDatabase, navigate: (String) -> Unit) {
         Button(onClick = { navigate("hardware_inspection") }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_hardware_inspection)) }
         Button(onClick = { navigate("device_passport") }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.open_device_passport)) }
         Text(stringResource(R.string.recent_inspections), style = MaterialTheme.typography.titleLarge)
-        sessions.take(5).forEach { AuditCard(it.title, "Session #${it.id} · ${DateFormat.getDateTimeInstance().format(Date(it.createdAt))} · ${if (it.isCompleted) "Completed" else "In progress"}") }
+        sessions.take(5).forEach { session ->
+            val state = if (session.isCompleted) stringResource(R.string.completed) else stringResource(R.string.in_progress)
+            AuditCard(session.title, stringResource(R.string.session_summary, session.id, DateFormat.getDateTimeInstance().format(Date(session.createdAt)), state))
+        }
         Text(stringResource(R.string.diagnostic_limitations), style = MaterialTheme.typography.bodySmall)
     }
 }
@@ -171,7 +174,7 @@ fun SmartIntelligenceScreen(db: AuditDatabase, navigate: (String) -> Unit) {
     AuditPage(stringResource(R.string.intelligence_title), stringResource(R.string.intelligence_subtitle), navigate) {
         if (sessions.isEmpty()) Text(stringResource(R.string.run_inspection_for_insights))
         sessions.forEach { session ->
-            OutlinedButton(onClick = { selected = session.id }, modifier = Modifier.fillMaxWidth()) { Text("Session #${session.id} · ${session.title}") }
+            OutlinedButton(onClick = { selected = session.id }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.session_button, session.id, session.title)) }
         }
         results.forEach { record ->
             val statusLabel = when (record.status) {
@@ -201,7 +204,7 @@ fun DevicePassportScreen(db: AuditDatabase, context: Context, navigate: (String)
     var message by remember { mutableStateOf("Choose an inspection to create a local PDF report.") }
     AuditPage(stringResource(R.string.passport_title), stringResource(R.string.passport_subtitle), navigate) {
         sessions.forEach { session ->
-            AuditCard("Inspection #${session.id}", "${session.title} · ${if (session.isCompleted) "Complete" else "In progress"}") {
+            AuditCard(stringResource(R.string.inspection_number, session.id), stringResource(R.string.inspection_session_state, session.title, if (session.isCompleted) stringResource(R.string.completed) else stringResource(R.string.in_progress))) {
                 Button(onClick = {
                     scope.launch {
                         try {
@@ -212,15 +215,15 @@ fun DevicePassportScreen(db: AuditDatabase, context: Context, navigate: (String)
                             val paint = Paint().apply { textSize = 12f }
                             var y = 48f
                             val lines = buildList {
-                                add("SMARTPHONE AUDIT by RIDER")
-                                add("DEVICE PASSPORT · Inspection #${session.id}")
-                                add("Device: ${device?.manufacturer} ${device?.model}")
-                                add("Android: ${device?.androidVersion} · API ${device?.sdkVersion}")
-                                add("Date: ${DateFormat.getDateTimeInstance().format(Date(session.createdAt))}")
+                                add(context.getString(R.string.passport_pdf_brand))
+                                add(context.getString(R.string.passport_pdf_title, session.id))
+                                add(context.getString(R.string.pdf_device, "${device?.manufacturer} ${device?.model}"))
+                                add(context.getString(R.string.pdf_android, device?.androidVersion.orEmpty(), device?.sdkVersion ?: 0))
+                                add(context.getString(R.string.pdf_date, DateFormat.getDateTimeInstance().format(Date(session.createdAt))))
                                 add("")
                                 records.forEach { add("${it.testName}: ${it.status} · ${it.measuredValue ?: "—"} ${it.unit.orEmpty()}") }
                                 add("")
-                                add(ReportIntegrityEngine.disclaimer())
+                                add(context.getString(R.string.report_disclaimer_body))
                             }
                             lines.forEach { line ->
                                 line.chunked(82).forEach { page.canvas.drawText(it, 36f, y, paint); y += 18f }
@@ -236,7 +239,7 @@ fun DevicePassportScreen(db: AuditDatabase, context: Context, navigate: (String)
                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             }
-                            context.startActivity(Intent.createChooser(intent, "Share Device Passport").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            context.startActivity(Intent.createChooser(intent, context.getString(R.string.share_device_passport)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                             message = "PDF generated. Review the report before sharing."
                         } catch (e: Exception) { message = "PDF export failed: ${e.localizedMessage ?: "unknown error"}" }
                     }
@@ -259,16 +262,16 @@ fun RepairIntelligenceScreen(db: AuditDatabase, navigate: (String) -> Unit) {
             OutlinedButton(onClick = {
                 scope.launch {
                     val pair = sessions.filter { it.deviceId == deviceId }.sortedByDescending { it.createdAt }.take(2)
-                    if (pair.size < 2) message = "A second inspection for this device is required."
+                    if (pair.size < 2) message = context.getString(R.string.second_inspection_required)
                     else {
                         report = InspectionComparisonEngine.compare(
                             db.auditTestRecordDao().getForInspection(pair[1].id),
                             db.auditTestRecordDao().getForInspection(pair[0].id)
                         )
-                        message = "Comparing session #${pair[1].id} with #${pair[0].id}."
+                        message = context.getString(R.string.comparing_sessions, pair[1].id, pair[0].id)
                     }
                 }
-            }, modifier = Modifier.fillMaxWidth()) { Text("Compare latest sessions · device #${deviceId}") }
+            }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.compare_latest_sessions, deviceId)) }
         }
         Text(message)
         report.forEach { AuditCard(it.testId, it.summary) }
