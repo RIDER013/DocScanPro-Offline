@@ -63,7 +63,7 @@ fun DashboardScreen(db: AuditDatabase, navigate: (String) -> Unit) {
         Button(onClick = { navigate("device_passport") }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.open_device_passport)) }
         Text(stringResource(R.string.recent_inspections), style = MaterialTheme.typography.titleLarge)
         sessions.take(5).forEach { AuditCard(it.title, "Session #${it.id} · ${DateFormat.getDateTimeInstance().format(Date(it.createdAt))} · ${if (it.isCompleted) "Completed" else "In progress"}") }
-        Text("A diagnostic app cannot certify every internal component or guarantee future device condition.", style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.diagnostic_limitations), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -71,14 +71,14 @@ fun DashboardScreen(db: AuditDatabase, navigate: (String) -> Unit) {
 fun CoreEnginesScreen(db: AuditDatabase, navigate: (String) -> Unit) {
     AuditPage(stringResource(R.string.core_engines_title), stringResource(R.string.core_engines_subtitle), navigate) {
         listOf(
-            "Capability Detection" to "Detects Android-exposed hardware and API support; absent hardware is unavailable, not failed.",
-            "Test Reliability" to "Checks evidence source, status and confidence before accepting a result.",
-            "Result Classification" to "Keeps measured, guided, inconclusive, unavailable and not-tested outcomes distinct.",
-            "Inspection Comparison" to "Compares matching test IDs and compatible measurements without claiming repair causation.",
-            "Report Integrity" to "Adds session identity and timestamp metadata; it is not a cryptographic signature.",
-            "Local Data" to "Room stores customer, device, inspection, result, repair and note records locally.",
-            "Privacy & Permissions" to "No sensitive device identifiers are collected by the current implementation.",
-            "Offline Intelligence" to "Explanations are deterministic local rules, not generative AI."
+            stringResource(R.string.core_capability) to stringResource(R.string.core_capability_body),
+            stringResource(R.string.core_reliability) to stringResource(R.string.core_reliability_body),
+            stringResource(R.string.core_classification) to stringResource(R.string.core_classification_body),
+            stringResource(R.string.core_comparison) to stringResource(R.string.core_comparison_body),
+            stringResource(R.string.core_integrity) to stringResource(R.string.core_integrity_body),
+            stringResource(R.string.core_local_data) to stringResource(R.string.core_local_data_body),
+            stringResource(R.string.core_privacy) to stringResource(R.string.core_privacy_body),
+            stringResource(R.string.core_offline) to stringResource(R.string.core_offline_body)
         ).forEach { (name, detail) -> AuditCard(name, detail) }
     }
 }
@@ -89,8 +89,8 @@ fun HardwareInspectionScreen(db: AuditDatabase, context: Context, navigate: (Str
     var message by remember { mutableStateOf("No inspection started in this session.") }
     var running by remember { mutableStateOf(false) }
     AuditPage(stringResource(R.string.hardware_title), stringResource(R.string.hardware_subtitle), navigate) {
-        AuditCard("Automated checks", "Battery charge level, charging state, internal storage and available sensor inventory.")
-        AuditCard("Guided checks", "Display visibility, speaker and physical controls require user observation. Camera, microphone and advanced touch diagnostics are available below.")
+        AuditCard(stringResource(R.string.automated_checks), stringResource(R.string.automated_checks_body))
+        AuditCard(stringResource(R.string.guided_checks), stringResource(R.string.guided_checks_body))
         CameraMicrophoneDiagnostics(context)
         AdvancedTouchDiagnostics()
         Button(
@@ -159,7 +159,7 @@ fun HardwareInspectionScreen(db: AuditDatabase, context: Context, navigate: (Str
             modifier = Modifier.fillMaxWidth()
         ) { Text(if (running) "Running checks…" else "Run available checks") }
         AuditCard("Latest result", message)
-        Button(onClick = { navigate("smart_intelligence") }, modifier = Modifier.fillMaxWidth()) { Text("View Smart Intelligence") }
+        Button(onClick = { navigate("smart_intelligence") }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.view_smart_intelligence)) }
     }
 }
 
@@ -169,12 +169,12 @@ fun SmartIntelligenceScreen(db: AuditDatabase, navigate: (String) -> Unit) {
     var selected by remember { mutableLongStateOf(0L) }
     val results by db.auditTestRecordDao().observeForInspection(selected).collectAsState(initial = emptyList())
     AuditPage(stringResource(R.string.intelligence_title), stringResource(R.string.intelligence_subtitle), navigate) {
-        if (sessions.isEmpty()) Text("Run an inspection to create evidence-backed insights.")
+        if (sessions.isEmpty()) Text(stringResource(R.string.run_inspection_for_insights))
         sessions.forEach { session ->
             OutlinedButton(onClick = { selected = session.id }, modifier = Modifier.fillMaxWidth()) { Text("Session #${session.id} · ${session.title}") }
         }
         results.forEach { record -> AuditCard(record.testName + " · " + record.status, OfflineIntelligenceEngine.explain(record)) }
-        AuditCard("Trust rule", "Unavailable, inconclusive and not-tested checks are never converted into a pass.")
+        AuditCard(stringResource(R.string.trust_rule), stringResource(R.string.trust_rule_body))
     }
 }
 
@@ -224,11 +224,11 @@ fun DevicePassportScreen(db: AuditDatabase, context: Context, navigate: (String)
                             message = "PDF generated. Review the report before sharing."
                         } catch (e: Exception) { message = "PDF export failed: ${e.localizedMessage ?: "unknown error"}" }
                     }
-                }) { Text("Export & share PDF") }
+                }) { Text(stringResource(R.string.export_share_pdf)) }
             }
         }
         Text(message, style = MaterialTheme.typography.bodySmall)
-        AuditCard("Report disclaimer", ReportIntegrityEngine.disclaimer())
+        AuditCard(stringResource(R.string.report_disclaimer), ReportIntegrityEngine.disclaimer())
     }
 }
 
