@@ -1,5 +1,7 @@
 package com.rider.smartphoneaudit.feature.screens
 
+import com.rider.smartphoneaudit.R
+
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
