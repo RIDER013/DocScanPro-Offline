@@ -7,7 +7,7 @@
 **Brand:** RIDER  
 **Platform direction:** Native Android · Kotlin · Jetpack Compose · Material 3  
 **Product direction:** Offline-first smartphone inspection, evidence reporting and repair-comparison system  
-**Status:** Initial native Android implementation committed directly to `main`; functional expansion, build verification and physical-device validation remain in progress.
+**Status:** Native Android foundation and the currently listed workflows are committed directly to `main`. GitHub Actions Run #6 passed unit tests, debug APK assembly and artifact upload for commit `c5cbabff75734c8cd2dd941f57bb6868d6437735`. This is CI verification only; the full Section 12 specification is **not complete**, and physical-device/release validation remains outstanding.
 
 ---
 
@@ -452,3 +452,30 @@ The first native Android source implementation is now present on the `main` bran
 - Release readiness must remain **NOT VERIFIED** until these items are implemented and tested. No hardware test may be represented as passed unless it was actually performed.
 
 The implementation is a working foundation and initial module integration, not a claim that every feature in Section 12 is complete.
+
+### 13.13 Feature completeness audit
+
+This audit compares the source currently on `main` at commit `c5cbabff75734c8cd2dd941f57bb6868d6437735` with the full Section 12 specification. “Implemented” means source code exists; it does not mean the hardware behaviour has passed physical-device acceptance testing.
+
+**Implemented in the current source**
+- Room storage for customers, devices, inspection sessions, test results, repair jobs and technician notes, including the v1→v2 migration.
+- Local JSON backup export and restore with schema/record/reference validation, transactional import, Merge with ID remapping, and confirmation-gated Replace.
+- Repair Shop customer/device create, edit and delete flows; service intake; linked inspection history; repair job status progression; technician/work notes; acknowledgement timestamps; customer/device/job search and status filtering; and PDF job report sharing.
+- Camera front/rear preview and temporary capture check; microphone recording and playback check with runtime permission; touch coverage grid, concurrent-pointer detection and pan/pinch/rotate gesture feedback.
+- Baseline dashboard, offline rules-based result explanations, same-device inspection comparison, and basic PDF Device Passport export/share.
+
+**Partially implemented or still incomplete against Section 12**
+- Dashboard: no full component-wise inspection progress/health dashboard, actionable alerts or comprehensive overview.
+- Hardware center: flashlight, speaker/earpiece, volume-button and haptic checks are not implemented as actual tests; sensor checks report presence rather than functional/calibrated performance; connectivity, GPS, USB/charging and physical-button workflows are incomplete. Camera/microphone/touch UI checks are not automatically written as test results into the inspection record.
+- Device Intelligence: current inspection records only a limited set of battery/storage/sensor information; CPU, RAM, display, thermal, charging-source and complete camera/capability inventory are not implemented as a complete module.
+- Smart Intelligence: explanations are basic per-record rules; the full component-wise issue/severity, confidence and recommended-action workflow is incomplete.
+- Device Passport: basic PDF generation/sharing exists, but preview-before-share, QR payload, configurable redaction, robust multi-page/large-report layout and report export history are incomplete.
+- Repair Intelligence: current flow compares the latest two sessions for a device; a user-selected before/after repair workflow, full comparison lifecycle and retest reminders remain incomplete.
+- Repair Shop: core customer/device/job workflows are present, but the complete shop-specific intake/handover, configurable technician profiles, richer sorting/session filters and end-to-end customer Device Passport workflow still need acceptance review.
+- Settings/accessibility: language and theme selections are persisted but are not applied to app-wide resources/theme; complete English/Hindi localization, permission-management guidance, scalable-text/screen-reader/contrast review and full help/tutorial content remain incomplete.
+- Data/quality: EvidenceReference, ComparisonRecord and ReportRecord are not separate persisted entities; migration/backup recovery, data-integrity edge cases, API 24+ matrix, accessibility, privacy/security and physical hardware acceptance tests remain outstanding.
+
+**Verification boundary**
+- CI Run #6 passed the configured JVM unit-test task, debug APK assembly and artifact upload for the commit stated above.
+- A successful CI run does not verify camera/microphone behaviour on physical devices, sensor accuracy, restore recovery, accessibility, privacy/security or release readiness.
+- Overall feature completion: **PARTIAL — NOT RELEASE READY**. Section 12 remains the target specification; do not mark the remaining items complete until implemented and verified.
