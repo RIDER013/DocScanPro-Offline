@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
@@ -253,6 +254,7 @@ fun DevicePassportScreen(db: AuditDatabase, context: Context, navigate: (String)
 
 @Composable
 fun RepairIntelligenceScreen(db: AuditDatabase, navigate: (String) -> Unit) {
+    val context = LocalContext.current
     val sessions by db.inspectionDao().observeAll().collectAsState(initial = emptyList())
     var report by remember { mutableStateOf<List<ComparisonItem>>(emptyList()) }
     var message by remember { mutableStateOf("Select a device with at least two inspection sessions.") }
