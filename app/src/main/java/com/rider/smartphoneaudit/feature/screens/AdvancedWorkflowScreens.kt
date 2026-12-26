@@ -366,12 +366,14 @@ fun ConnectivityDiagnostics(context: Context) {
     val pm = context.packageManager
     val wifiSupported = pm.hasSystemFeature(PackageManager.FEATURE_WIFI)
     val bluetoothSupported = pm.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH)
+    var bluetoothGranted by remember { mutableStateOf(Build.VERSION.SDK_INT < Build.VERSION_CODES.S || context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) }
+    val bluetoothPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { bluetoothGranted = it }
     val gpsSupported = pm.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS)
     val wifiState = runCatching {
         val wifi = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
         if (wifi.isWifiEnabled) context.getString(R.string.connectivity_enabled) else context.getString(R.string.connectivity_disabled)
     }.getOrElse { context.getString(R.string.connectivity_unknown) }
-    val bluetoothState = runCatching {
+    val bluetoothState = if (!bluetoothGranted) context.getString(R.string.connectivity_permission_needed) else runCatching {
         val adapter = (context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
         when { adapter == null -> context.getString(R.string.connectivity_not_supported); adapter.isEnabled -> context.getString(R.string.connectivity_enabled); else -> context.getString(R.string.connectivity_disabled) }
     }.getOrElse { context.getString(R.string.connectivity_permission_needed) }
@@ -396,6 +398,7 @@ fun ConnectivityDiagnostics(context: Context) {
         Text(context.getString(R.string.connectivity_wifi_state, wifiState))
         Text(context.getString(R.string.connectivity_bluetooth_capability, if (bluetoothSupported) context.getString(R.string.feature_available) else context.getString(R.string.connectivity_not_supported)))
         Text(context.getString(R.string.connectivity_bluetooth_state, bluetoothState))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !bluetoothGranted) Button(onClick = { bluetoothPermission.launch(Manifest.permission.BLUETOOTH_CONNECT) }) { Text("Allow Bluetooth status check") }
         Text(context.getString(R.string.connectivity_mobile, mobile))
         Text(context.getString(R.string.connectivity_gps, if (gpsSupported) context.getString(R.string.feature_available) else context.getString(R.string.connectivity_not_supported)))
         Text(context.getString(R.string.connectivity_location_permission, if (locationGranted) context.getString(R.string.permission_granted) else context.getString(R.string.permission_not_granted)))
