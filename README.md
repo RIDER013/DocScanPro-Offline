@@ -7,7 +7,7 @@
 **Brand:** RIDER  
 **Platform direction:** Native Android · Kotlin · Jetpack Compose · Material 3  
 **Product direction:** Offline-first smartphone inspection, evidence reporting and repair-comparison system  
-**Status:** Product research and scope definition. Implementation has not started.
+**Status:** Initial native Android implementation committed directly to `main`; functional expansion, build verification and physical-device validation remain in progress.
 
 ---
 
@@ -417,3 +417,38 @@ The implementation design should account for these logical records, with final s
 ### 12.12 Scope-control rule
 This feature specification is the planning baseline for Smartphone Audit. Before implementation, convert every feature into an implementation checklist with acceptance criteria and capability-dependent behaviour. If a feature cannot be supported reliably on a given device or Android version, implement an honest unavailable/inconclusive state rather than simulating success. Any scope change should be documented here before it is treated as part of the product.
 
+
+
+## 13. Initial implementation committed to main
+
+The first native Android source implementation is now present on the `main` branch.
+
+### Project foundation
+- Single native Android app module using Kotlin, Jetpack Compose and Material 3.
+- Android SDK 36 target, minimum SDK 24 and Java 17.
+- Room local database for customers, devices, inspection sessions, test records, repair records and technician notes.
+- DataStore preferences for language, theme, sound, haptics and offline preference.
+- Shared result/reliability/comparison/intelligence engines.
+- `createModuleScreenRegistry()` connects all eight navigation destinations to Compose screens.
+- GitHub Actions workflow runs JVM unit tests and assembles a debug APK.
+
+### Initial module implementation
+1. Smart Dashboard: device overview, local device/session counts and quick navigation.
+2. Core Engines: shared capability, reliability, classification, comparison, report metadata and offline explanation rules.
+3. Hardware Inspection: records battery charge level, internal storage and sensor presence; the UI identifies additional checks as guided/manual.
+4. Smart Intelligence: local explanations for saved test records.
+5. Device Passport: creates a local PDF report and opens Android sharing.
+6. Repair Intelligence: compares matching saved test records across two sessions for the same device.
+7. Repair Shop: local customer records and technician notes.
+8. Settings & Quality: preferences, privacy notes and a release acceptance checklist.
+
+### Known implementation limits — not release-ready
+- The current inspection implementation is an initial subset. Automated Camera2 capture/autofocus, microphone recording, speaker/earpiece tests, true multi-touch/pinch, display pixel analysis, active connectivity tests, GPS accuracy and guided physical-button tests are not yet implemented.
+- Sensor status currently indicates sensor presence, not calibrated sensor performance.
+- Repair Shop currently stores customers and technician notes; full customer-device-job lifecycle, acknowledgements, search/filter and validated backup/restore remain to be implemented.
+- Settings are persisted, but app-wide language switching and light/system theme application are not yet wired. The offline preference is not a network firewall.
+- PDF export is an initial report path; report preview, configurable redaction, QR payload and complete pagination/large-report handling need further validation.
+- Database migrations, automated privacy/network verification, accessibility review, API/device matrix and physical-device tests remain required.
+- Release readiness must remain **NOT VERIFIED** until these items are implemented and tested. No hardware test may be represented as passed unless it was actually performed.
+
+The implementation is a working foundation and initial module integration, not a claim that every feature in Section 12 is complete.
