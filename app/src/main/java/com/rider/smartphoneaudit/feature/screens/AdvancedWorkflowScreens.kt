@@ -381,6 +381,7 @@ fun ConnectivityDiagnostics(context: Context) {
         else -> context.getString(R.string.charge_source_battery)
     }
     WorkflowCard(stringResource(R.string.connectivity_tests), stringResource(R.string.connectivity_limitation)) {
+        RiderAiTestGuide("Wi-Fi, Bluetooth, GPS, mobile network ani USB", listOf("Wi-Fi setting on kara ani app madhye parat yeun current Wi-Fi state paha.", "Bluetooth on kara; nearby trusted device sobat pairing status phone settings madhye check kara.", "Location/GPS on kara ani location permission status paha.", "Mobile network sathi mobile data on karun connected/disconnected state paha.", "USB cable connect kara ani detected USB device count/source paha."), "Wi-Fi/Bluetooth capabilities ani current state, GPS capability/permission, mobile transport ani USB detection.", "He checks radio quality, internet speed, GPS fix accuracy kiwa Bluetooth data transfer certify karat nahit.")
         Text(context.getString(R.string.connectivity_wifi_capability, if (wifiSupported) context.getString(R.string.feature_available) else context.getString(R.string.connectivity_not_supported)))
         Text(context.getString(R.string.connectivity_wifi_state, wifiState))
         Text(context.getString(R.string.connectivity_bluetooth_capability, if (bluetoothSupported) context.getString(R.string.feature_available) else context.getString(R.string.connectivity_not_supported)))
