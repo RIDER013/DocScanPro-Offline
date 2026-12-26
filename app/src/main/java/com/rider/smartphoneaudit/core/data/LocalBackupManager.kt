@@ -12,7 +12,7 @@ data class BackupRestoreResult(val customers: Int, val devices: Int, val session
 
 object LocalBackupManager {
     private const val FORMAT = "com.rider.smartphoneaudit.local-backup"
-    private const val VERSION = 1
+    private const val VERSION = 2
     private const val MAX_RECORDS_PER_TABLE = 20000
 
     suspend fun exportJson(database: AuditDatabase): String = withContext(Dispatchers.IO) {
@@ -27,6 +27,9 @@ object LocalBackupManager {
         root.put("tests", JSONArray().apply { database.auditTestRecordDao().getAll().forEach { put(it.toJson()) } })
         root.put("repairs", JSONArray().apply { database.repairRecordDao().getAll().forEach { put(it.toJson()) } })
         root.put("notes", JSONArray().apply { database.technicianNoteDao().getAll().forEach { put(it.toJson()) } })
+        root.put("reports", JSONArray().apply { database.reportRecordDao().getAll().forEach { put(it.toJson()) } })
+        root.put("comparisons", JSONArray().apply { database.comparisonRecordDao().getAll().forEach { put(it.toJson()) } })
+        root.put("reminders", JSONArray().apply { database.retestReminderDao().getAll().forEach { put(it.toJson()) } })
         root.toString(2)
     }
 
@@ -77,11 +80,32 @@ object LocalBackupManager {
                     )
                 )
             }
+            backup.reports.forEach { old ->
+                database.reportRecordDao().insert(old.copy(id = if (mode == BackupRestoreMode.REPLACE) old.id else 0, inspectionId = sessionIds.getValue(old.inspectionId)))
+            }
+            backup.comparisons.forEach { old ->
+                database.comparisonRecordDao().insert(old.copy(
+                    id = if (mode == BackupRestoreMode.REPLACE) old.id else 0,
+                    deviceId = deviceIds.getValue(old.deviceId),
+                    beforeInspectionId = sessionIds.getValue(old.beforeInspectionId),
+                    afterInspectionId = sessionIds.getValue(old.afterInspectionId)
+                ))
+            }
+            backup.reminders.forEach { old ->
+                database.retestReminderDao().insert(old.copy(
+                    id = if (mode == BackupRestoreMode.REPLACE) old.id else 0,
+                    deviceId = deviceIds.getValue(old.deviceId),
+                    inspectionId = sessionIds.getValue(old.inspectionId)
+                ))
+            }
         }
         BackupRestoreResult(backup.customers.size, backup.devices.size, backup.sessions.size, backup.tests.size, backup.repairs.size, backup.notes.size)
     }
 
     private suspend fun clearAll(database: AuditDatabase) {
+        database.reportRecordDao().deleteAll()
+        database.comparisonRecordDao().deleteAll()
+        database.retestReminderDao().deleteAll()
         database.auditTestRecordDao().deleteAll()
         database.repairRecordDao().deleteAll()
         database.technicianNoteDao().deleteAll()
@@ -96,14 +120,18 @@ object LocalBackupManager {
         val sessions: List<InspectionSessionEntity>,
         val tests: List<AuditTestRecordEntity>,
         val repairs: List<RepairRecordEntity>,
-        val notes: List<TechnicianNoteEntity>
+        val notes: List<TechnicianNoteEntity>,
+        val reports: List<ReportRecordEntity>,
+        val comparisons: List<ComparisonRecordEntity>,
+        val reminders: List<RetestReminderEntity>
     )
 
     private fun validateAndParse(raw: String): BackupData {
         require(raw.length <= 20_000_000) { "Backup file is too large." }
         val root = JSONObject(raw)
         require(root.optString("format") == FORMAT) { "This is not a Smartphone Audit backup." }
-        require(root.optInt("schemaVersion", -1) == VERSION) { "Unsupported backup version." }
+        val schemaVersion = root.optInt("schemaVersion", -1)
+        require(schemaVersion in 1..VERSION) { "Unsupported backup version." }
         fun array(name: String): JSONArray {
             require(root.has(name) && root.opt(name) is JSONArray) { "Backup is missing the $name table." }
             return root.getJSONArray(name).also { require(it.length() <= MAX_RECORDS_PER_TABLE) { "Too many $name records." } }
@@ -130,6 +158,20 @@ object LocalBackupManager {
         val notes = array("notes").objects().map {
             TechnicianNoteEntity(it.id(), it.nullableLong("customerId"), it.nullableLong("deviceId"), it.requiredString("note"), it.long("createdAt"))
         }
+        fun optionalArray(name: String): JSONArray = if (root.has(name) && root.opt(name) is JSONArray) root.getJSONArray(name) else JSONArray()
+        val reports = optionalArray("reports").objects().map {
+            ReportRecordEntity(it.id(), it.getLong("inspectionId"), it.requiredString("reportReference"), it.requiredString("fileName"),
+                it.long("generatedAt"), it.requiredString("appVersion"), it.getBoolean("includeIdentifiers"), it.getBoolean("includeNotes"),
+                it.getBoolean("includeMeasurements"), it.requiredString("qrPayload"))
+        }
+        val comparisons = optionalArray("comparisons").objects().map {
+            ComparisonRecordEntity(it.id(), it.getLong("deviceId"), it.getLong("beforeInspectionId"), it.getLong("afterInspectionId"),
+                it.long("createdAt"), it.string("summary"))
+        }
+        val reminders = optionalArray("reminders").objects().map {
+            RetestReminderEntity(it.id(), it.getLong("deviceId"), it.getLong("inspectionId"), it.getLong("dueAt"),
+                it.string("note"), it.long("createdAt"), it.nullableLong("completedAt"))
+        }
         fun uniqueIds(ids: List<Long>, table: String) {
             require(ids.all { it > 0 } && ids.distinct().size == ids.size) { "Invalid or duplicate IDs in $table." }
         }
@@ -139,6 +181,9 @@ object LocalBackupManager {
         uniqueIds(tests.map { it.id }, "tests")
         uniqueIds(repairs.map { it.id }, "repairs")
         uniqueIds(notes.map { it.id }, "notes")
+        uniqueIds(reports.map { it.id }, "reports")
+        uniqueIds(comparisons.map { it.id }, "comparisons")
+        uniqueIds(reminders.map { it.id }, "reminders")
         val customerIds = customers.map { it.id }.toSet()
         val deviceById = devices.associateBy { it.id }
         val deviceIds = deviceById.keys
@@ -154,10 +199,18 @@ object LocalBackupManager {
         require(notes.all { (it.customerId == null || it.customerId in customerIds) && (it.deviceId == null || it.deviceId in deviceIds) }) {
             "A technician note references a missing customer or device."
         }
+        require(reports.all { it.inspectionId in sessionIds }) { "A report references a missing inspection." }
+        require(comparisons.all { it.deviceId in deviceIds && it.beforeInspectionId in sessionIds && it.afterInspectionId in sessionIds &&
+            sessionById.getValue(it.beforeInspectionId).deviceId == it.deviceId && sessionById.getValue(it.afterInspectionId).deviceId == it.deviceId }) {
+            "A comparison references an invalid device or inspection."
+        }
+        require(reminders.all { it.deviceId in deviceIds && it.inspectionId in sessionIds && sessionById.getValue(it.inspectionId).deviceId == it.deviceId }) {
+            "A retest reminder references an invalid device or inspection."
+        }
         require(customers.all { it.name.isNotBlank() } && repairs.all { it.title.isNotBlank() } && notes.all { it.note.isNotBlank() }) {
             "Backup contains an empty required field."
         }
-        return BackupData(customers, devices, sessions, tests, repairs, notes)
+        return BackupData(customers, devices, sessions, tests, repairs, notes, reports, comparisons, reminders)
     }
 
     private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
@@ -189,4 +242,14 @@ object LocalBackupManager {
         .put("acknowledgementAt", acknowledgementAt ?: JSONObject.NULL).put("updatedAt", updatedAt)
     private fun TechnicianNoteEntity.toJson() = JSONObject().put("id", id).put("customerId", customerId ?: JSONObject.NULL)
         .put("deviceId", deviceId ?: JSONObject.NULL).put("note", note).put("createdAt", createdAt)
+    private fun ReportRecordEntity.toJson() = JSONObject().put("id", id).put("inspectionId", inspectionId)
+        .put("reportReference", reportReference).put("fileName", fileName).put("generatedAt", generatedAt)
+        .put("appVersion", appVersion).put("includeIdentifiers", includeIdentifiers).put("includeNotes", includeNotes)
+        .put("includeMeasurements", includeMeasurements).put("qrPayload", qrPayload)
+    private fun ComparisonRecordEntity.toJson() = JSONObject().put("id", id).put("deviceId", deviceId)
+        .put("beforeInspectionId", beforeInspectionId).put("afterInspectionId", afterInspectionId)
+        .put("createdAt", createdAt).put("summary", summary)
+    private fun RetestReminderEntity.toJson() = JSONObject().put("id", id).put("deviceId", deviceId)
+        .put("inspectionId", inspectionId).put("dueAt", dueAt).put("note", note).put("createdAt", createdAt)
+        .put("completedAt", completedAt ?: JSONObject.NULL)
 }

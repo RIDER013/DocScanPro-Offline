@@ -36,33 +36,72 @@ object ResultClassificationEngine {
     }
 }
 
+enum class ComparisonOutcome { IMPROVED, UNCHANGED, WORSENED, NEWLY_RECORDED, NOT_RETESTED, UNAVAILABLE, STATUS_CHANGED, MEASUREMENT_CHANGED }
+
 data class ComparisonItem(
     val testId: String,
     val beforeStatus: String?,
     val afterStatus: String?,
     val beforeValue: Double?,
     val afterValue: Double?,
-    val summary: String
+    val summary: String,
+    val outcome: ComparisonOutcome
 )
 
 object InspectionComparisonEngine {
+    private fun knownConditionRank(status: String): Int? = when (status.uppercase()) {
+        "PASS", "HEALTHY", "GOOD", "OK" -> 0
+        "WARNING", "ATTENTION", "DEGRADED" -> 1
+        "FAIL", "FAILED", "CRITICAL", "POOR" -> 2
+        else -> null
+    }
+
     fun compare(before: List<AuditTestRecordEntity>, after: List<AuditTestRecordEntity>): List<ComparisonItem> {
         val oldById = before.associateBy { it.testId }
         val newById = after.associateBy { it.testId }
         return (oldById.keys + newById.keys).sorted().map { key ->
             val old = oldById[key]
             val new = newById[key]
-            val summary = when {
-                old == null -> "Newly recorded after the earlier inspection."
-                new == null -> "Not retested in the later inspection."
-                old.status != new.status -> "Recorded status changed from ${old.status} to ${new.status}."
-                old.measuredValue != null && new.measuredValue != null && old.unit == new.unit ->
-                    "Recorded value changed from ${old.measuredValue} to ${new.measuredValue} ${new.unit.orEmpty()}."
-                else -> "No comparable change is recorded."
+            val outcome = when {
+                old == null -> ComparisonOutcome.NEWLY_RECORDED
+                new == null || new.status == "NOT_TESTED" -> ComparisonOutcome.NOT_RETESTED
+                old.status == "UNAVAILABLE" || new.status == "UNAVAILABLE" -> ComparisonOutcome.UNAVAILABLE
+                old.status == new.status && old.measuredValue == new.measuredValue && old.unit == new.unit -> ComparisonOutcome.UNCHANGED
+                old.status != new.status && knownConditionRank(old.status) != null && knownConditionRank(new.status) != null -> when {
+                    knownConditionRank(new.status)!! < knownConditionRank(old.status)!! -> ComparisonOutcome.IMPROVED
+                    knownConditionRank(new.status)!! > knownConditionRank(old.status)!! -> ComparisonOutcome.WORSENED
+                    else -> ComparisonOutcome.UNCHANGED
+                }
+                old.measuredValue != null && new.measuredValue != null && old.unit == new.unit -> ComparisonOutcome.MEASUREMENT_CHANGED
+                else -> ComparisonOutcome.STATUS_CHANGED
             }
-            ComparisonItem(key, old?.status, new?.status, old?.measuredValue, new?.measuredValue, summary)
+            val summary = when (outcome) {
+                ComparisonOutcome.IMPROVED -> "Recorded condition category improved; this does not prove repair causation."
+                ComparisonOutcome.UNCHANGED -> "No comparable change is recorded."
+                ComparisonOutcome.WORSENED -> "Recorded condition category worsened; this does not prove repair causation."
+                ComparisonOutcome.NEWLY_RECORDED -> "Newly recorded after the earlier inspection."
+                ComparisonOutcome.NOT_RETESTED -> "Not retested in the later inspection."
+                ComparisonOutcome.UNAVAILABLE -> "One of the selected checks was unavailable; no condition comparison is possible."
+                ComparisonOutcome.MEASUREMENT_CHANGED -> "Recorded measurement changed from ${old?.measuredValue} to ${new?.measuredValue} ${new?.unit.orEmpty()}; direction is not interpreted as better or worse."
+                ComparisonOutcome.STATUS_CHANGED -> "Recorded status changed from ${old?.status} to ${new?.status}; condition direction cannot be inferred."
+            }
+            ComparisonItem(key, old?.status, new?.status, old?.measuredValue, new?.measuredValue, summary, outcome)
         }
     }
+}
+
+object RetestReminderEngine {
+    fun isDue(dueAt: Long, now: Long): Boolean = dueAt <= now
+    fun isCompleted(completedAt: Long?): Boolean = completedAt != null
+}
+
+object ReportRedactionPolicy {
+    fun deviceLabel(includeIdentifiers: Boolean, manufacturer: String, model: String): String =
+        if (includeIdentifiers) listOf(manufacturer, model).filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Unknown device" }
+        else "Device identity hidden"
+
+    fun notes(includeNotes: Boolean, value: String): String =
+        if (includeNotes) value else ""
 }
 
 object OfflineIntelligenceEngine {
@@ -77,4 +116,5 @@ object OfflineIntelligenceEngine {
 
 object ReportIntegrityEngine {
     fun disclaimer() = "This report records checks performed at a specific time. It is not a manufacturer certificate or a guarantee of future device condition."
+    fun qrPayload(reference: String): String = "rider-audit://report/" + reference
 }

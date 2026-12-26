@@ -91,6 +91,42 @@ data class TechnicianNoteEntity(
     val createdAt: Long = System.currentTimeMillis()
 )
 
+
+@Entity(tableName = "report_records")
+data class ReportRecordEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val inspectionId: Long,
+    val reportReference: String,
+    val fileName: String,
+    val generatedAt: Long = System.currentTimeMillis(),
+    val appVersion: String,
+    val includeIdentifiers: Boolean,
+    val includeNotes: Boolean,
+    val includeMeasurements: Boolean,
+    val qrPayload: String
+)
+
+@Entity(tableName = "comparison_records")
+data class ComparisonRecordEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val deviceId: Long,
+    val beforeInspectionId: Long,
+    val afterInspectionId: Long,
+    val createdAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(defaultValue = "''") val summary: String = ""
+)
+
+@Entity(tableName = "retest_reminders")
+data class RetestReminderEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val deviceId: Long,
+    val inspectionId: Long,
+    val dueAt: Long,
+    @ColumnInfo(defaultValue = "''") val note: String = "",
+    val createdAt: Long = System.currentTimeMillis(),
+    val completedAt: Long? = null
+)
+
 @Dao
 interface DeviceDao {
     @Insert suspend fun insert(entity: DeviceEntity): Long
@@ -163,10 +199,37 @@ interface TechnicianNoteDao {
     @Query("DELETE FROM technician_notes") suspend fun deleteAll()
 }
 
+
+@Dao
+interface ReportRecordDao {
+    @Insert suspend fun insert(entity: ReportRecordEntity): Long
+    @Query("SELECT * FROM report_records ORDER BY generatedAt DESC") fun observeAll(): Flow<List<ReportRecordEntity>>
+    @Query("SELECT * FROM report_records") suspend fun getAll(): List<ReportRecordEntity>
+    @Query("DELETE FROM report_records") suspend fun deleteAll()
+}
+
+@Dao
+interface ComparisonRecordDao {
+    @Insert suspend fun insert(entity: ComparisonRecordEntity): Long
+    @Query("SELECT * FROM comparison_records ORDER BY createdAt DESC") fun observeAll(): Flow<List<ComparisonRecordEntity>>
+    @Query("SELECT * FROM comparison_records") suspend fun getAll(): List<ComparisonRecordEntity>
+    @Query("DELETE FROM comparison_records") suspend fun deleteAll()
+}
+
+@Dao
+interface RetestReminderDao {
+    @Insert suspend fun insert(entity: RetestReminderEntity): Long
+    @Update suspend fun update(entity: RetestReminderEntity)
+    @Query("SELECT * FROM retest_reminders ORDER BY dueAt ASC") fun observeAll(): Flow<List<RetestReminderEntity>>
+    @Query("SELECT * FROM retest_reminders") suspend fun getAll(): List<RetestReminderEntity>
+    @Query("DELETE FROM retest_reminders") suspend fun deleteAll()
+}
+
 @Database(
     entities = [CustomerEntity::class, DeviceEntity::class, InspectionSessionEntity::class,
-        AuditTestRecordEntity::class, RepairRecordEntity::class, TechnicianNoteEntity::class],
-    version = 2,
+        AuditTestRecordEntity::class, RepairRecordEntity::class, TechnicianNoteEntity::class,
+        ReportRecordEntity::class, ComparisonRecordEntity::class, RetestReminderEntity::class],
+    version = 3,
     exportSchema = true
 )
 abstract class AuditDatabase : RoomDatabase() {
@@ -176,6 +239,9 @@ abstract class AuditDatabase : RoomDatabase() {
     abstract fun auditTestRecordDao(): AuditTestRecordDao
     abstract fun repairRecordDao(): RepairRecordDao
     abstract fun technicianNoteDao(): TechnicianNoteDao
+    abstract fun reportRecordDao(): ReportRecordDao
+    abstract fun comparisonRecordDao(): ComparisonRecordDao
+    abstract fun retestReminderDao(): RetestReminderDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -191,12 +257,21 @@ abstract class AuditDatabase : RoomDatabase() {
             }
         }
 
+
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("CREATE TABLE IF NOT EXISTS report_records (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, inspectionId INTEGER NOT NULL, reportReference TEXT NOT NULL, fileName TEXT NOT NULL, generatedAt INTEGER NOT NULL, appVersion TEXT NOT NULL, includeIdentifiers INTEGER NOT NULL, includeNotes INTEGER NOT NULL, includeMeasurements INTEGER NOT NULL, qrPayload TEXT NOT NULL)")
+                database.execSQL("CREATE TABLE IF NOT EXISTS comparison_records (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, deviceId INTEGER NOT NULL, beforeInspectionId INTEGER NOT NULL, afterInspectionId INTEGER NOT NULL, createdAt INTEGER NOT NULL, summary TEXT NOT NULL DEFAULT '')")
+                database.execSQL("CREATE TABLE IF NOT EXISTS retest_reminders (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, deviceId INTEGER NOT NULL, inspectionId INTEGER NOT NULL, dueAt INTEGER NOT NULL, note TEXT NOT NULL DEFAULT '', createdAt INTEGER NOT NULL, completedAt INTEGER)")
+            }
+        }
+
         @Volatile private var INSTANCE: AuditDatabase? = null
         fun getInstance(context: Context): AuditDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext, AuditDatabase::class.java, "smartphone_audit.db"
-                ).addMigrations(MIGRATION_1_2).build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { INSTANCE = it }
             }
     }
 }

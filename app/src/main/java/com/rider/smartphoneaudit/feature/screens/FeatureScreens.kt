@@ -19,6 +19,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import com.rider.smartphoneaudit.R
@@ -34,7 +36,7 @@ import java.util.Date
 private fun AuditPage(title: String, subtitle: String, navigate: (String) -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        Text(auditText(title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Text(auditText(title), modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text(auditText(subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         content()
         Spacer(Modifier.height(68.dp))
@@ -45,7 +47,7 @@ private fun AuditPage(title: String, subtitle: String, navigate: (String) -> Uni
 private fun AuditCard(title: String, body: String, trailing: (@Composable () -> Unit)? = null) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(auditText(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(auditText(title), modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(auditText(body), style = MaterialTheme.typography.bodyMedium)
             trailing?.invoke()
         }
@@ -110,6 +112,7 @@ fun HardwareInspectionScreen(db: AuditDatabase, context: Context, navigate: (Str
     var running by remember { mutableStateOf(false) }
     AuditPage(stringResource(R.string.hardware_title), stringResource(R.string.hardware_subtitle), navigate) {
         AdditionalHardwareDiagnostics(context)
+        ConnectivityDiagnostics(context)
         AuditCard(stringResource(R.string.automated_checks), stringResource(R.string.automated_checks_body))
         AuditCard(stringResource(R.string.guided_checks), stringResource(R.string.guided_checks_body))
         CameraMicrophoneDiagnostics(context)
@@ -216,86 +219,10 @@ fun SmartIntelligenceScreen(db: AuditDatabase, navigate: (String) -> Unit) {
 }
 
 @Composable
-fun DevicePassportScreen(db: AuditDatabase, context: Context, navigate: (String) -> Unit) {
-    val sessions by db.inspectionDao().observeAll().collectAsState(initial = emptyList())
-    val scope = rememberCoroutineScope()
-    var message by remember { mutableStateOf("Choose an inspection to create a local PDF report.") }
-    AuditPage(stringResource(R.string.passport_title), stringResource(R.string.passport_subtitle), navigate) {
-        sessions.forEach { session ->
-            AuditCard(stringResource(R.string.inspection_number, session.id), stringResource(R.string.inspection_session_state, session.title, if (session.isCompleted) stringResource(R.string.completed) else stringResource(R.string.in_progress))) {
-                Button(onClick = {
-                    scope.launch {
-                        try {
-                            val device = db.deviceDao().getById(session.deviceId)
-                            val records = db.auditTestRecordDao().getForInspection(session.id)
-                            val pdf = PdfDocument()
-                            val page = pdf.startPage(PdfDocument.PageInfo.Builder(595, 842, 1).create())
-                            val paint = Paint().apply { textSize = 12f }
-                            var y = 48f
-                            val lines = buildList {
-                                add(context.getString(R.string.passport_pdf_brand))
-                                add(context.getString(R.string.passport_pdf_title, session.id))
-                                add(context.getString(R.string.pdf_device, "${device?.manufacturer} ${device?.model}"))
-                                add(context.getString(R.string.pdf_android, device?.androidVersion.orEmpty(), device?.sdkVersion ?: 0))
-                                add(context.getString(R.string.pdf_date, DateFormat.getDateTimeInstance().format(Date(session.createdAt))))
-                                add("")
-                                records.forEach { add("${it.testName}: ${it.status} · ${it.measuredValue ?: "—"} ${it.unit.orEmpty()}") }
-                                add("")
-                                add(context.getString(R.string.report_disclaimer_body))
-                            }
-                            lines.forEach { line ->
-                                line.chunked(82).forEach { page.canvas.drawText(it, 36f, y, paint); y += 18f }
-                            }
-                            pdf.finishPage(page)
-                            val file = File(context.cacheDir, "passport-${session.id}.pdf")
-                            file.outputStream().use { pdf.writeTo(it) }
-                            pdf.close()
-                            val uri = FileProvider.getUriForFile(context, context.packageName + ".files", file)
-                            val intent = Intent(Intent.ACTION_SEND).apply {
-                                type = "application/pdf"
-                                putExtra(Intent.EXTRA_STREAM, uri)
-                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            }
-                            context.startActivity(Intent.createChooser(intent, context.getString(R.string.share_device_passport)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                            message = "PDF generated. Review the report before sharing."
-                        } catch (e: Exception) { message = "PDF export failed: ${e.localizedMessage ?: "unknown error"}" }
-                    }
-                }) { Text(stringResource(R.string.export_share_pdf)) }
-            }
-        }
-        Text(message, style = MaterialTheme.typography.bodySmall)
-        AuditCard(stringResource(R.string.report_disclaimer), ReportIntegrityEngine.disclaimer())
-    }
-}
+fun DevicePassportScreen(db: AuditDatabase, context: Context, navigate: (String) -> Unit) = DevicePassportWorkflowScreen(db, context, navigate)
 
 @Composable
-fun RepairIntelligenceScreen(db: AuditDatabase, navigate: (String) -> Unit) {
-    val context = LocalContext.current
-    val sessions by db.inspectionDao().observeAll().collectAsState(initial = emptyList())
-    var report by remember { mutableStateOf<List<ComparisonItem>>(emptyList()) }
-    var message by remember { mutableStateOf("Select a device with at least two inspection sessions.") }
-    val scope = rememberCoroutineScope()
-    AuditPage(stringResource(R.string.repair_intelligence_title), stringResource(R.string.repair_intelligence_subtitle), navigate) {
-        sessions.map { it.deviceId }.distinct().forEach { deviceId ->
-            OutlinedButton(onClick = {
-                scope.launch {
-                    val pair = sessions.filter { it.deviceId == deviceId }.sortedByDescending { it.createdAt }.take(2)
-                    if (pair.size < 2) message = context.getString(R.string.second_inspection_required)
-                    else {
-                        report = InspectionComparisonEngine.compare(
-                            db.auditTestRecordDao().getForInspection(pair[1].id),
-                            db.auditTestRecordDao().getForInspection(pair[0].id)
-                        )
-                        message = context.getString(R.string.comparing_sessions, pair[1].id, pair[0].id)
-                    }
-                }
-            }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.compare_latest_sessions, deviceId)) }
-        }
-        Text(message)
-        report.forEach { AuditCard(it.testId, it.summary) }
-    }
-}
+fun RepairIntelligenceScreen(db: AuditDatabase, navigate: (String) -> Unit) = RepairIntelligenceWorkflowScreen(db, navigate)
 
 @Composable
 fun RepairShopScreen(db: AuditDatabase, context: Context, navigate: (String) -> Unit) {
@@ -334,6 +261,7 @@ fun SettingsQualityScreen(db: AuditDatabase, repository: SettingsRepository, con
         SettingToggle(stringResource(R.string.offline_preference), settings.offlineMode) { scope.launch { repository.setOffline(it) } }
         AuditCard(stringResource(R.string.privacy_title), stringResource(R.string.privacy_body))
         AuditCard(stringResource(R.string.data_management), stringResource(R.string.data_management_body))
+        AuditCard(stringResource(R.string.accessibility_review), stringResource(R.string.accessibility_review_body))
         LocalBackupControls(db, context)
         Text(stringResource(R.string.release_checklist), style = MaterialTheme.typography.titleLarge)
         listOf(

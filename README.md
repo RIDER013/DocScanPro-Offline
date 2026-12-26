@@ -446,36 +446,37 @@ The first native Android source implementation is now present on the `main` bran
 - Camera front/rear preview and temporary capture verification are implemented with CameraX; temporary captures are deleted immediately and are not added to reports. Microphone recording and in-app playback verification are implemented with explicit runtime permission and user controls. Touch diagnostics include a tap-coverage grid, concurrent pointer counting and transform gesture feedback. Hardware outcomes remain user/device dependent and are not certified automatically.
 - Sensor status currently indicates sensor presence, not calibrated sensor performance.
 - Repair Shop now supports customer profiles, multiple linked devices, inspection history, service intake, job status progression, technician/work notes, customer acknowledgement timestamps, searchable/status-filtered job lists, customer-ready PDF reports and linked-record deletion. Local JSON backup/restore supports validated merge with ID remapping or explicit replace, within a Room transaction. Physical-device and data-recovery acceptance tests are still required.
-- Settings are persisted, but app-wide language switching and light/system theme application are not yet wired. The offline preference is not a network firewall.
-- PDF export is an initial report path; report preview, configurable redaction, QR payload and complete pagination/large-report handling need further validation.
-- Room v1→v2 migration and transactional local backup/restore are implemented; migration/restore recovery, automated privacy/network verification, accessibility review, API/device matrix and physical-device tests remain to be validated.
+- App-wide language and theme application are wired through the locale/theme settings. The English and Hindi resource key sets are aligned; complete screen-by-screen translation QA remains. The offline preference is not a network firewall.
+- Device Passport now has a preview-before-share flow, opt-in device identifiers and notes, optional measurements, a locally encoded QR reference, multi-page PDF wrapping, Android Sharesheet export and persisted report history. The QR reference is offline-only and is not a hosted URL.
+- Room v1→v3 migrations and transactional local backup/restore are implemented. Backup schema v2 carries report, comparison and retest history while retaining v1 import compatibility. Migration/restore recovery, automated privacy/network verification, API/device matrix and physical-device tests remain to be validated.
 - Release readiness must remain **NOT VERIFIED** until these items are implemented and tested. No hardware test may be represented as passed unless it was actually performed.
 
 The implementation is a working foundation and initial module integration, not a claim that every feature in Section 12 is complete.
 
 ### 13.13 Feature completeness audit
 
-This audit compares the source currently on `main` at commit `c5cbabff75734c8cd2dd941f57bb6868d6437735` with the full Section 12 specification. “Implemented” means source code exists; it does not mean the hardware behaviour has passed physical-device acceptance testing.
+This audit reflects the implementation update on `main`. “Implemented” means source code exists and CI validates compilation/tests; it does not mean physical hardware behaviour has passed acceptance testing.
 
-**Implemented in the current source**
-- Room storage for customers, devices, inspection sessions, test results, repair jobs and technician notes, including the v1→v2 migration.
-- Local JSON backup export and restore with schema/record/reference validation, transactional import, Merge with ID remapping, and confirmation-gated Replace.
-- Repair Shop customer/device create, edit and delete flows; service intake; linked inspection history; repair job status progression; technician/work notes; acknowledgement timestamps; customer/device/job search and status filtering; and PDF job report sharing.
-- Camera front/rear preview and temporary capture check; microphone recording and playback check with runtime permission; touch coverage grid, concurrent-pointer detection and pan/pinch/rotate gesture feedback.
-- Baseline dashboard, offline rules-based result explanations, same-device inspection comparison, and basic PDF Device Passport export/share.
+**Implemented in source**
+- Room storage for customers, devices, inspection sessions, test results, repair jobs, technician notes, report history, selected comparison history and retest reminders; migrations v1→v2→v3.
+- Local JSON backup/restore includes report, comparison and reminder records, validates references and remaps IDs on Merge. Backup schema v2 remains able to import schema v1.
+- Device Passport preview before export/share; report privacy toggles for manufacturer/model, notes and measurements; local-only QR reference; multi-page PDF wrapping; app/version/session metadata; localized report labels/status/disclaimer; app-private PDF files; and persisted report history.
+- Selected Before Repair / After Repair session comparison for the same device and chronological order; saved comparison records can be reopened. Improved/worsened labels are emitted only for explicit known condition categories; measured-value deltas and unknown statuses are not presented as condition improvements.
+- Local retest reminders with due/upcoming/completed states and completion tracking. These are in-app reminders; no background location or notification permission is requested.
+- Connectivity capability/state checks for Wi-Fi, Bluetooth, mobile transport, GPS capability/permission state, USB device count and charging source. These do not certify signal quality, internet speed, GPS accuracy, Bluetooth pairing or USB data integrity.
+- Accessibility semantics for page/card headings and QR descriptions; Material controls provide standard touch targets and text uses scalable Material typography. English and Hindi resource files contain matching keys (477 each at this update).
+- Unit tests cover selected comparison outcomes, non-causal measurement deltas, unavailable/not-tested handling, reminder due logic, QR reference scheme and report redaction policy.
 
-**Partially implemented or still incomplete against Section 12**
-- Dashboard: no full component-wise inspection progress/health dashboard, actionable alerts or comprehensive overview.
-- Hardware center: flashlight, speaker/earpiece, volume-button and haptic checks are not implemented as actual tests; sensor checks report presence rather than functional/calibrated performance; connectivity, GPS, USB/charging and physical-button workflows are incomplete. Camera/microphone/touch UI checks are not automatically written as test results into the inspection record.
-- Device Intelligence: current inspection records only a limited set of battery/storage/sensor information; CPU, RAM, display, thermal, charging-source and complete camera/capability inventory are not implemented as a complete module.
-- Smart Intelligence: explanations are basic per-record rules; the full component-wise issue/severity, confidence and recommended-action workflow is incomplete.
-- Device Passport: basic PDF generation/sharing exists, but preview-before-share, QR payload, configurable redaction, robust multi-page/large-report layout and report export history are incomplete.
-- Repair Intelligence: current flow compares the latest two sessions for a device; a user-selected before/after repair workflow, full comparison lifecycle and retest reminders remain incomplete.
-- Repair Shop: core customer/device/job workflows are present, but the complete shop-specific intake/handover, configurable technician profiles, richer sorting/session filters and end-to-end customer Device Passport workflow still need acceptance review.
-- Settings/accessibility: language and theme selections are persisted but are not applied to app-wide resources/theme; complete English/Hindi localization, permission-management guidance, scalable-text/screen-reader/contrast review and full help/tutorial content remain incomplete.
-- Data/quality: EvidenceReference, ComparisonRecord and ReportRecord are not separate persisted entities; migration/backup recovery, data-integrity edge cases, API 24+ matrix, accessibility, privacy/security and physical hardware acceptance tests remain outstanding.
+**Still incomplete or requiring acceptance validation**
+- Some Section 12 areas remain partial: full component-wise dashboard alerts/health, end-to-end evidence capture for every guided hardware test, advanced Smart Intelligence recommendations/severity/confidence, and the complete Repair Shop intake/handover and technician-profile experience.
+- Connectivity checks report exposed capability/state only. They do not test internet throughput, radio signal quality, GPS fix accuracy, Bluetooth pairing or USB transfer integrity.
+- Retest reminders are stored and shown in-app; scheduled system notifications are not part of this implementation.
+- Report history stores metadata and the generated PDF in app-private storage. If Android storage cleanup or app data deletion removes the file, the history entry reports that the file is unavailable.
+- Accessibility source review is implemented, but TalkBack navigation, large-font layouts, contrast and touch-target behaviour still require physical-device/manual validation.
+- Localization key parity is verified; every legacy/dynamic user-generated value and every remaining screen still needs a full language QA pass.
+- EvidenceReference is not yet a dedicated persisted entity. Privacy/security review, API 24+ device matrix, backup recovery, database migration acceptance and physical hardware tests remain outstanding.
 
 **Verification boundary**
-- CI Run #6 passed the configured JVM unit-test task, debug APK assembly and artifact upload for the commit stated above.
-- A successful CI run does not verify camera/microphone behaviour on physical devices, sensor accuracy, restore recovery, accessibility, privacy/security or release readiness.
-- Overall feature completion: **PARTIAL — NOT RELEASE READY**. Section 12 remains the target specification; do not mark the remaining items complete until implemented and verified.
+- GitHub Actions CI verifies the configured JVM unit tests and Debug APK build only.
+- CI does not certify hardware behaviour, QR scanning by third-party apps, PDF rendering across all PDF viewers, TalkBack accessibility, privacy/security or release readiness.
+- Overall feature completion remains **PARTIAL — NOT RELEASE READY** until the outstanding acceptance work is completed and verified.
