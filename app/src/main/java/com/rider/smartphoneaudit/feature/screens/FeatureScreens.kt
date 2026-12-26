@@ -9,19 +9,14 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
 import android.os.StatFs
-import android.content.Context.BATTERY_SERVICE
-import android.os.storage.StorageManager
 import android.hardware.Sensor
 import android.hardware.SensorManager
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -125,8 +120,8 @@ fun HardwareInspectionScreen(db: AuditDatabase, context: Context, navigate: (Str
                             details = "Available of ${"%.2f".format(total)} GB total.", evidenceSource = "StatFs"
                         ))
                         val sm = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-                        val sensorNames = listOf(Sensor.TYPE_ACCELEROMETER, Sensor.TYPE_GYROSCOPE, Sensor.TYPE_MAGNETIC_FIELD, Sensor.TYPE_PROXIMITY, Sensor.TYPE_LIGHT)
-                        sensorNames.forEach { type ->
+                        val sensorTypes = listOf(Sensor.TYPE_ACCELEROMETER, Sensor.TYPE_GYROSCOPE, Sensor.TYPE_MAGNETIC_FIELD, Sensor.TYPE_PROXIMITY, Sensor.TYPE_LIGHT)
+                        sensorTypes.forEach { type ->
                             val sensor = sm.getDefaultSensor(type)
                             val name = when (type) {
                                 Sensor.TYPE_ACCELEROMETER -> "Accelerometer"
@@ -161,8 +156,7 @@ fun HardwareInspectionScreen(db: AuditDatabase, context: Context, navigate: (Str
 fun SmartIntelligenceScreen(db: AuditDatabase, navigate: (String) -> Unit) {
     val sessions by db.inspectionDao().observeAll().collectAsState(initial = emptyList())
     var selected by remember { mutableLongStateOf(0L) }
-    val results by if (selected > 0) db.auditTestRecordDao().observeForInspection(selected).collectAsState(initial = emptyList())
-        else remember { mutableStateOf(emptyList()) }
+    val results by db.auditTestRecordDao().observeForInspection(selected).collectAsState(initial = emptyList())
     AuditPage("RIDER Smart Intelligence", "Offline, rules-based explanations from recorded evidence.", navigate) {
         if (sessions.isEmpty()) Text("Run an inspection to create evidence-backed insights.")
         sessions.forEach { session ->
@@ -202,8 +196,7 @@ fun DevicePassportScreen(db: AuditDatabase, context: Context, navigate: (String)
                                 add(ReportIntegrityEngine.disclaimer())
                             }
                             lines.forEach { line ->
-                                val wrapped = line.chunked(82)
-                                wrapped.forEach { page.canvas.drawText(it, 36f, y, paint); y += 18f }
+                                line.chunked(82).forEach { page.canvas.drawText(it, 36f, y, paint); y += 18f }
                             }
                             pdf.finishPage(page)
                             val file = File(context.cacheDir, "passport-${session.id}.pdf")
@@ -214,8 +207,9 @@ fun DevicePassportScreen(db: AuditDatabase, context: Context, navigate: (String)
                                 type = "application/pdf"
                                 putExtra(Intent.EXTRA_STREAM, uri)
                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             }
-                            context.startActivity(Intent.createChooser(intent, "Share Device Passport"))
+                            context.startActivity(Intent.createChooser(intent, "Share Device Passport").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                             message = "PDF generated. Review the report before sharing."
                         } catch (e: Exception) { message = "PDF export failed: ${e.localizedMessage ?: "unknown error"}" }
                     }
@@ -231,25 +225,23 @@ fun DevicePassportScreen(db: AuditDatabase, context: Context, navigate: (String)
 fun RepairIntelligenceScreen(db: AuditDatabase, navigate: (String) -> Unit) {
     val sessions by db.inspectionDao().observeAll().collectAsState(initial = emptyList())
     var report by remember { mutableStateOf<List<ComparisonItem>>(emptyList()) }
-    var message by remember { mutableStateOf("Select two sessions for the same device.") }
+    var message by remember { mutableStateOf("Select a device with at least two inspection sessions.") }
     val scope = rememberCoroutineScope()
     AuditPage("Repair Intelligence", "Compare recorded inspection evidence; differences do not prove repair causation.", navigate) {
-        sessions.forEach { session ->
+        sessions.map { it.deviceId }.distinct().forEach { deviceId ->
             OutlinedButton(onClick = {
                 scope.launch {
-                    val pair = sessions.filter { it.deviceId == session.deviceId }.sortedByDescending { it.createdAt }.take(2)
+                    val pair = sessions.filter { it.deviceId == deviceId }.sortedByDescending { it.createdAt }.take(2)
                     if (pair.size < 2) message = "A second inspection for this device is required."
                     else {
-                        val newer = pair[0]
-                        val older = pair[1]
                         report = InspectionComparisonEngine.compare(
-                            db.auditTestRecordDao().getForInspection(older.id),
-                            db.auditTestRecordDao().getForInspection(newer.id)
+                            db.auditTestRecordDao().getForInspection(pair[1].id),
+                            db.auditTestRecordDao().getForInspection(pair[0].id)
                         )
-                        message = "Comparing session #${older.id} with #${newer.id}."
+                        message = "Comparing session #${pair[1].id} with #${pair[0].id}."
                     }
                 }
-            }, modifier = Modifier.fillMaxWidth()) { Text("Compare latest sessions for device #${session.deviceId}") }
+            }, modifier = Modifier.fillMaxWidth()) { Text("Compare latest sessions · device #${deviceId}") }
         }
         Text(message)
         report.forEach { AuditCard(it.testId, it.summary) }
@@ -272,7 +264,7 @@ fun RepairShopScreen(db: AuditDatabase, navigate: (String) -> Unit) {
         }, modifier = Modifier.fillMaxWidth()) { Text("Save customer locally") }
         Text("${customers.size} customers")
         customers.forEach { AuditCard(it.name, if (it.phone.isBlank()) "Contact not supplied" else it.phone) }
-        Divider()
+        HorizontalDivider()
         OutlinedTextField(note, { note = it }, label = { Text("Technician note") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
         Button(onClick = {
             if (note.isNotBlank()) scope.launch { db.technicianNoteDao().insert(TechnicianNoteEntity(note = note.trim())); note = "" }
@@ -301,8 +293,8 @@ fun SettingsQualityScreen(repository: SettingsRepository, navigate: (String) -> 
         SettingToggle("Sound feedback", settings.soundEnabled) { scope.launch { repository.setSound(it) } }
         SettingToggle("Haptic feedback", settings.hapticsEnabled) { scope.launch { repository.setHaptics(it) } }
         SettingToggle("Offline preference", settings.offlineMode) { scope.launch { repository.setOffline(it) } }
-        AuditCard("Privacy", "Current source declares no INTERNET, CAMERA, RECORD_AUDIO or location permission. Offline preference is a saved preference; it is not a network firewall.")
-        AuditCard("Data management", "Customer, device and inspection records are stored locally in Room. Uninstalling the app removes app-local data. Export/restore workflow is not yet implemented.")
+        AuditCard("Privacy", "Current source declares no INTERNET, CAMERA, RECORD_AUDIO or location permission. No such permissions are required by the current checks.")
+        AuditCard("Data management", "Customer, device and inspection records are stored locally in Room. Uninstalling the app removes app-local data. Backup/restore is not yet implemented.")
         Text("Release acceptance checklist", style = MaterialTheme.typography.titleLarge)
         listOf(
             "Functional checks reviewed on physical devices",

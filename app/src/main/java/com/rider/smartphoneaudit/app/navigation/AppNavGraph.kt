@@ -1,10 +1,12 @@
 package com.rider.smartphoneaudit.app.navigation
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -39,10 +41,16 @@ fun AppNavGraph(screens: Map<String, ModuleScreen>) {
             }
         }
     ) { padding ->
-        NavHost(navController = navController, startDestination = "dashboard", contentPadding = padding) {
+        NavHost(
+            navController = navController,
+            startDestination = "dashboard",
+            modifier = Modifier.padding(padding)
+        ) {
             destinations.forEach { (route, _) ->
                 composable(route) {
-                    screens[route]?.invoke { destination -> navController.navigate(destination) { launchSingleTop = true } }
+                    screens[route]?.invoke { destination ->
+                        navController.navigate(destination) { launchSingleTop = true }
+                    }
                 }
             }
         }
