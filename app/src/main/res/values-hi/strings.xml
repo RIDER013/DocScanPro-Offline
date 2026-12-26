@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">स्मार्टफोन ऑडिट by RIDER</string>
+    <string name="nav_home">होम</string>
+    <string name="nav_engines">इंजन</string>
+    <string name="nav_inspect">जांच</string>
+    <string name="nav_insights">जानकारी</string>
+    <string name="nav_passport">पासपोर्ट</string>
+    <string name="nav_compare">तुलना</string>
+    <string name="nav_shop">दुकान</string>
+    <string name="nav_settings">सेटिंग्स</string>
+    <string name="dashboard_title">स्मार्ट डैशबोर्ड</string>
+    <string name="dashboard_subtitle">अपने फोन को जानें। हर जांच पर भरोसा करें।</string>
+    <string name="this_device">यह डिवाइस</string>
+    <string name="inspection_history">जांच इतिहास</string>
+    <string name="saved_sessions_profiles">%1$d सेव किए गए सत्र · %2$d डिवाइस प्रोफ़ाइल</string>
+    <string name="start_hardware_inspection">हार्डवेयर जांच शुरू करें</string>
+    <string name="open_device_passport">डिवाइस पासपोर्ट खोलें</string>
+    <string name="recent_inspections">हाल की जांच</string>
+    <string name="settings_title">सेटिंग्स और गुणवत्ता समीक्षा</string>
+    <string name="settings_subtitle">गोपनीयता, ऑफलाइन प्राथमिकताएं, सुलभ डिस्प्ले और रिलीज़ जांच सूची।</string>
+    <string name="language">भाषा</string>
+    <string name="language_system">सिस्टम</string>
+    <string name="language_english">अंग्रेज़ी</string>
+    <string name="language_hindi">हिंदी</string>
+    <string name="appearance">दिखावट</string>
+    <string name="theme_light">लाइट</string>
+    <string name="theme_dark">डार्क</string>
+    <string name="theme_system">सिस्टम</string>
+    <string name="sound_feedback">ध्वनि प्रतिक्रिया</string>
+    <string name="haptic_feedback">हैप्टिक प्रतिक्रिया</string>
+    <string name="offline_preference">ऑफलाइन प्राथमिकता</string>
+    <string name="privacy_title">गोपनीयता</string>
+    <string name="data_management">डेटा प्रबंधन</string>
+    <string name="release_checklist">रिलीज़ स्वीकृति जांच सूची</string>
+    <string name="release_not_verified">रिलीज़ तैयारी: सत्यापित नहीं। सूची के लिए वास्तविक डिवाइस और सुरक्षा परीक्षण आवश्यक हैं।</string>
+</resources>

@@ -5,6 +5,8 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.ui.res.stringResource
+import com.rider.smartphoneaudit.R
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
@@ -13,14 +15,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 
 private val destinations = listOf(
-    "dashboard" to "Home",
-    "core_engines" to "Engines",
-    "hardware_inspection" to "Inspect",
-    "smart_intelligence" to "Insights",
-    "device_passport" to "Passport",
-    "repair_intelligence" to "Compare",
-    "repair_shop" to "Shop",
-    "settings_quality" to "Settings"
+    "dashboard" to "nav_home",
+    "core_engines" to "nav_engines",
+    "hardware_inspection" to "nav_inspect",
+    "smart_intelligence" to "nav_insights",
+    "device_passport" to "nav_passport",
+    "repair_intelligence" to "nav_compare",
+    "repair_shop" to "nav_shop",
+    "settings_quality" to "nav_settings"
 )
 
 @Composable
@@ -35,7 +37,16 @@ fun AppNavGraph(screens: Map<String, ModuleScreen>) {
                         selected = current == route,
                         onClick = { navController.navigate(route) { launchSingleTop = true; restoreState = true } },
                         icon = {},
-                        label = { Text(label) }
+                        label = { Text(stringResource(id = when (label) {
+                            "nav_home" -> R.string.nav_home
+                            "nav_engines" -> R.string.nav_engines
+                            "nav_inspect" -> R.string.nav_inspect
+                            "nav_insights" -> R.string.nav_insights
+                            "nav_passport" -> R.string.nav_passport
+                            "nav_compare" -> R.string.nav_compare
+                            "nav_shop" -> R.string.nav_shop
+                            else -> R.string.nav_settings
+                        })) }
                     )
                 }
             }

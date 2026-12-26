@@ -19,6 +19,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.rider.smartphoneaudit.R
 import androidx.core.content.FileProvider
 import com.rider.smartphoneaudit.core.data.*
 import com.rider.smartphoneaudit.core.domain.*
@@ -53,12 +55,12 @@ private fun AuditCard(title: String, body: String, trailing: (@Composable () -> 
 fun DashboardScreen(db: AuditDatabase, navigate: (String) -> Unit) {
     val sessions by db.inspectionDao().observeAll().collectAsState(initial = emptyList())
     val devices by db.deviceDao().observeAll().collectAsState(initial = emptyList())
-    AuditPage("Smart Dashboard", "Know your phone. Trust every test.", navigate) {
+    AuditPage(stringResource(R.string.dashboard_title), stringResource(R.string.dashboard_subtitle), navigate) {
         AuditCard("This device", "${Build.MANUFACTURER} ${Build.MODEL}\nAndroid ${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT}")
-        AuditCard("Inspection history", "${sessions.size} saved sessions · ${devices.size} device profiles")
-        Button(onClick = { navigate("hardware_inspection") }, modifier = Modifier.fillMaxWidth()) { Text("Start hardware inspection") }
-        Button(onClick = { navigate("device_passport") }, modifier = Modifier.fillMaxWidth()) { Text("Open Device Passport") }
-        Text("Recent inspections", style = MaterialTheme.typography.titleLarge)
+        AuditCard(stringResource(R.string.inspection_history), stringResource(R.string.saved_sessions_profiles, sessions.size, devices.size))
+        Button(onClick = { navigate("hardware_inspection") }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_hardware_inspection)) }
+        Button(onClick = { navigate("device_passport") }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.open_device_passport)) }
+        Text(stringResource(R.string.recent_inspections), style = MaterialTheme.typography.titleLarge)
         sessions.take(5).forEach { AuditCard(it.title, "Session #${it.id} · ${DateFormat.getDateTimeInstance().format(Date(it.createdAt))} · ${if (it.isCompleted) "Completed" else "In progress"}") }
         Text("A diagnostic app cannot certify every internal component or guarantee future device condition.", style = MaterialTheme.typography.bodySmall)
     }
@@ -265,22 +267,32 @@ fun RepairShopScreen(db: AuditDatabase, context: Context, navigate: (String) -> 
 fun SettingsQualityScreen(db: AuditDatabase, repository: SettingsRepository, context: Context, navigate: (String) -> Unit) {
     val settings by repository.settings.collectAsState(initial = AppSettings())
     val scope = rememberCoroutineScope()
-    AuditPage("Settings & Quality Review", "Privacy, offline preferences, accessibility-ready display and release checklist.", navigate) {
-        Text("Language", style = MaterialTheme.typography.titleMedium)
+    AuditPage(stringResource(R.string.settings_title), stringResource(R.string.settings_subtitle), navigate) {
+        Text(stringResource(R.string.language), style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("SYSTEM", "ENGLISH", "HINDI").forEach { value ->
-                FilterChip(selected = settings.language == value, onClick = { scope.launch { repository.setLanguage(value) } }, label = { Text(value) })
+                val label = when (value) {
+                    "SYSTEM" -> stringResource(R.string.language_system)
+                    "ENGLISH" -> stringResource(R.string.language_english)
+                    else -> stringResource(R.string.language_hindi)
+                }
+                FilterChip(selected = settings.language == value, onClick = { scope.launch { repository.setLanguage(value) } }, label = { Text(label) })
             }
         }
-        Text("Appearance", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.appearance), style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("LIGHT", "DARK", "SYSTEM").forEach { value ->
-                FilterChip(selected = settings.theme == value, onClick = { scope.launch { repository.setTheme(value) } }, label = { Text(value) })
+                val label = when (value) {
+                    "LIGHT" -> stringResource(R.string.theme_light)
+                    "DARK" -> stringResource(R.string.theme_dark)
+                    else -> stringResource(R.string.theme_system)
+                }
+                FilterChip(selected = settings.theme == value, onClick = { scope.launch { repository.setTheme(value) } }, label = { Text(label) })
             }
         }
-        SettingToggle("Sound feedback", settings.soundEnabled) { scope.launch { repository.setSound(it) } }
-        SettingToggle("Haptic feedback", settings.hapticsEnabled) { scope.launch { repository.setHaptics(it) } }
-        SettingToggle("Offline preference", settings.offlineMode) { scope.launch { repository.setOffline(it) } }
+        SettingToggle(stringResource(R.string.sound_feedback), settings.soundEnabled) { scope.launch { repository.setSound(it) } }
+        SettingToggle(stringResource(R.string.haptic_feedback), settings.hapticsEnabled) { scope.launch { repository.setHaptics(it) } }
+        SettingToggle(stringResource(R.string.offline_preference), settings.offlineMode) { scope.launch { repository.setOffline(it) } }
         AuditCard("Privacy", "Camera and microphone permissions are requested only when their guided hardware tests are started. No account or cloud service is required for local inspection and shop records.")
         AuditCard("Data management", "Customer, device, inspection and repair records are stored locally in Room. Use the backup controls below to export, merge or replace records.")
         LocalBackupControls(db, context)

@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.graphics.Color
 
 private val RiderDark = darkColorScheme(
@@ -26,6 +27,11 @@ private val RiderLight = lightColorScheme(
 )
 
 @Composable
-fun SmartphoneAuditTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = RiderDark, content = content)
+fun SmartphoneAuditTheme(themeMode: String = "DARK", content: @Composable () -> Unit) {
+    val dark = when (themeMode) {
+        "LIGHT" -> false
+        "SYSTEM" -> isSystemInDarkTheme()
+        else -> true
+    }
+    MaterialTheme(colorScheme = if (dark) RiderDark else RiderLight, content = content)
 }
