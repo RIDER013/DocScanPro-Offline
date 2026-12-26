@@ -22,7 +22,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import com.rider.smartphoneaudit.R
-import com.rider.smartphoneaudit.feature.screens.auditText
 import androidx.core.content.FileProvider
 import com.rider.smartphoneaudit.core.data.*
 import com.rider.smartphoneaudit.core.domain.*
