@@ -120,6 +120,7 @@ fun HardwareInspectionScreen(db: AuditDatabase, context: Context, navigate: (Str
     var message by remember { mutableStateOf(context.getString(R.string.inspection_not_started)) }
     var running by remember { mutableStateOf(false) }
     AuditPage(stringResource(R.string.hardware_title), stringResource(R.string.hardware_subtitle), navigate) {
+        BatteryChargingDiagnostics(context)
         AdditionalHardwareDiagnostics(context)
         ConnectivityDiagnostics(context)
         AuditCard(stringResource(R.string.automated_checks), stringResource(R.string.automated_checks_body))
