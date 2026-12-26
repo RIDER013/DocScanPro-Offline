@@ -443,7 +443,7 @@ The first native Android source implementation is now present on the `main` bran
 8. Settings & Quality: preferences, privacy notes and a release acceptance checklist.
 
 ### Known implementation limits — not release-ready
-- The current inspection implementation is an initial subset. Automated Camera2 capture/autofocus, microphone recording, speaker/earpiece tests, true multi-touch/pinch, display pixel analysis, active connectivity tests, GPS accuracy and guided physical-button tests are not yet implemented.
+- Camera front/rear preview and temporary capture verification are implemented with CameraX; temporary captures are deleted immediately and are not added to reports. Microphone recording and in-app playback verification are implemented with explicit runtime permission and user controls. Touch diagnostics include a tap-coverage grid, concurrent pointer counting and transform gesture feedback. Hardware outcomes remain user/device dependent and are not certified automatically.
 - Sensor status currently indicates sensor presence, not calibrated sensor performance.
 - Repair Shop currently stores customers and technician notes; full customer-device-job lifecycle, acknowledgements, search/filter and validated backup/restore remain to be implemented.
 - Settings are persisted, but app-wide language switching and light/system theme application are not yet wired. The offline preference is not a network firewall.

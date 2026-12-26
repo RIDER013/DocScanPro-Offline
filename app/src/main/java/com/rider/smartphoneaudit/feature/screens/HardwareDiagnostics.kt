@@ -1,0 +1,290 @@
+package com.rider.smartphoneaudit.feature.screens
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.media.MediaPlayer
+import android.media.MediaRecorder
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageCapture
+import androidx.camera.core.ImageCaptureException
+import androidx.camera.core.Preview
+import androidx.camera.core.ImageCapture.OutputFileOptions
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import java.io.File
+import java.util.concurrent.Executor
+import kotlin.math.floor
+
+@Composable
+fun CameraMicrophoneDiagnostics(context: Context) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("Camera diagnostics", style = MaterialTheme.typography.titleLarge)
+        CameraDiagnosticCard(context)
+        HorizontalDivider()
+        Text("Microphone diagnostics", style = MaterialTheme.typography.titleLarge)
+        MicrophoneDiagnosticCard(context)
+    }
+}
+
+@Composable
+private fun CameraDiagnosticCard(context: Context) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var granted by remember {
+        mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
+    var lensFacing by remember { mutableIntStateOf(CameraSelector.LENS_FACING_BACK) }
+    var cameraProvider by remember { mutableStateOf<ProcessCameraProvider?>(null) }
+    var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
+    var status by remember { mutableStateOf("Camera test not run.") }
+    val previewView = remember { PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER } }
+
+    DisposableEffect(granted, lensFacing, lifecycleOwner) {
+        if (granted) {
+            val future = ProcessCameraProvider.getInstance(context)
+            future.addListener({
+                try {
+                    val provider = future.get()
+                    cameraProvider = provider
+                    val preview = Preview.Builder().build().also { it.setSurfaceProvider(previewView.surfaceProvider) }
+                    val capture = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build()
+                    val selector = CameraSelector.Builder().requireLensFacing(lensFacing).build()
+                    provider.unbindAll()
+                    provider.bindToLifecycle(lifecycleOwner, selector, preview, capture)
+                    imageCapture = capture
+                    status = if (lensFacing == CameraSelector.LENS_FACING_FRONT) "Front camera preview active." else "Rear camera preview active."
+                } catch (error: Exception) {
+                    status = "Camera unavailable: ${error.localizedMessage ?: "device/permission restriction"}"
+                    imageCapture = null
+                }
+            }, ContextCompat.getMainExecutor(context))
+        }
+        onDispose {
+            cameraProvider?.unbindAll()
+            imageCapture = null
+        }
+    }
+
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (granted) {
+                AndroidView(factory = { previewView }, modifier = Modifier.fillMaxWidth().height(190.dp))
+            } else {
+                Text("Camera permission is required only while running this test.")
+                Button(onClick = { permission.launch(Manifest.permission.CAMERA) }) { Text("Allow camera for test") }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(enabled = granted, onClick = {
+                    lensFacing = if (lensFacing == CameraSelector.LENS_FACING_BACK) CameraSelector.LENS_FACING_FRONT else CameraSelector.LENS_FACING_BACK
+                }) { Text(if (lensFacing == CameraSelector.LENS_FACING_BACK) "Switch to front" else "Switch to rear") }
+                Button(enabled = granted && imageCapture != null, onClick = {
+                    val capture = imageCapture ?: return@Button
+                    val temp = File(context.cacheDir, "audit-camera-${System.currentTimeMillis()}.jpg")
+                    val options = OutputFileOptions.Builder(temp).build()
+                    capture.takePicture(options, ContextCompat.getMainExecutor(context), object : ImageCapture.OnImageSavedCallback {
+                        override fun onImageSaved(result: ImageCapture.OutputFileResults) {
+                            val removed = !temp.exists() || temp.delete()
+                            status = if (removed) "Capture callback succeeded; temporary image deleted." else "Capture succeeded; temporary file cleanup needs attention."
+                        }
+                        override fun onError(exception: ImageCaptureException) {
+                            temp.delete()
+                            status = "Capture not completed: ${exception.message ?: "camera error"}"
+                        }
+                    })
+                }) { Text("Test capture") }
+            }
+            Text(status, style = MaterialTheme.typography.bodySmall)
+            Text("No image is retained in inspection history or reports.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun MicrophoneDiagnosticCard(context: Context) {
+    var granted by remember {
+        mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
+    var recorder by remember { mutableStateOf<MediaRecorder?>(null) }
+    var player by remember { mutableStateOf<MediaPlayer?>(null) }
+    var recording by remember { mutableStateOf(false) }
+    var recordingFile by remember { mutableStateOf<File?>(null) }
+    var status by remember { mutableStateOf("Microphone test not run.") }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            try { recorder?.release() } catch (_: Exception) { }
+            try { player?.release() } catch (_: Exception) { }
+            recordingFile?.delete()
+        }
+    }
+
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Record a short sample, then play it back to check microphone input and the active audio output.")
+            if (!granted) {
+                Button(onClick = { permission.launch(Manifest.permission.RECORD_AUDIO) }) { Text("Allow microphone for test") }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(enabled = granted && !recording, onClick = {
+                    try {
+                        val file = File(context.cacheDir, "audit-mic-${System.currentTimeMillis()}.m4a")
+                        val newRecorder = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(context) else @Suppress("DEPRECATION") MediaRecorder()
+                        newRecorder.apply {
+                            setAudioSource(MediaRecorder.AudioSource.MIC)
+                            setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+                            setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                            setOutputFile(file.absolutePath)
+                            prepare()
+                            start()
+                        }
+                        recorder = newRecorder
+                        recordingFile?.delete()
+                        recordingFile = file
+                        recording = true
+                        status = "Recording… press Stop when finished."
+                    } catch (error: Exception) {
+                        recording = false
+                        status = "Recording unavailable: ${error.localizedMessage ?: "microphone error"}"
+                    }
+                }) { Text("Start recording") }
+                Button(enabled = recording, onClick = {
+                    try {
+                        recorder?.stop()
+                        status = "Recording saved temporarily. Play it back to confirm the result."
+                    } catch (error: Exception) {
+                        status = "Recording was too short or could not be finalized."
+                        recordingFile?.delete()
+                        recordingFile = null
+                    } finally {
+                        try { recorder?.release() } catch (_: Exception) { }
+                        recorder = null
+                        recording = false
+                    }
+                }) { Text("Stop") }
+            }
+            Button(enabled = !recording && recordingFile?.exists() == true, onClick = {
+                try {
+                    player?.release()
+                    player = MediaPlayer().apply {
+                        setDataSource(recordingFile!!.absolutePath)
+                        setOnCompletionListener { it.release(); player = null; status = "Playback finished. Confirm whether the sample was audible." }
+                        prepare()
+                        start()
+                    }
+                    status = "Playing recorded sample."
+                } catch (error: Exception) {
+                    status = "Playback unavailable: ${error.localizedMessage ?: "audio error"}"
+                }
+            }) { Text("Play recording") }
+            Text(status, style = MaterialTheme.typography.bodySmall)
+            Text("Recording stays in temporary app cache and is deleted when this screen is left.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+fun AdvancedTouchDiagnostics() {
+    var visited by remember { mutableStateOf(setOf<Int>()) }
+    var maxPointers by remember { mutableIntStateOf(0) }
+    var transformSeen by remember { mutableStateOf(false) }
+    var zoom by remember { mutableFloatStateOf(1f) }
+    var rotation by remember { mutableFloatStateOf(0f) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Advanced touch diagnostics", style = MaterialTheme.typography.titleLarge)
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Touch coverage grid", style = MaterialTheme.typography.titleMedium)
+                Text("Tap each square. Coverage is based on your touch input, not automatic panel certification.")
+                Box(
+                    Modifier.fillMaxWidth().height(230.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp))
+                        .pointerInput(Unit) {
+                            detectTapGestures { offset ->
+                                val col = (offset.x / (size.width / 5f)).toInt().coerceIn(0, 4)
+                                val row = (offset.y / (size.height / 6f)).toInt().coerceIn(0, 5)
+                                visited = visited + (row * 5 + col)
+                            }
+                        }
+                ) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        val cellW = size.width / 5f
+                        val cellH = size.height / 6f
+                        for (row in 0 until 6) for (col in 0 until 5) {
+                            val index = row * 5 + col
+                            drawRect(
+                                color = if (index in visited) Color(0xFF2E9D68).copy(alpha = 0.35f) else Color.Transparent,
+                                topLeft = androidx.compose.ui.geometry.Offset(col * cellW, row * cellH),
+                                size = androidx.compose.ui.geometry.Size(cellW, cellH)
+                            )
+                            drawRect(Color.Gray.copy(alpha = 0.65f), androidx.compose.ui.geometry.Offset(col * cellW, row * cellH), androidx.compose.ui.geometry.Size(cellW, cellH), style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+                        }
+                    }
+                }
+                Text("Grid coverage: ${visited.size}/30 cells")
+                OutlinedButton(onClick = { visited = emptySet() }) { Text("Reset grid") }
+            }
+        }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Multi-touch and gesture pad", style = MaterialTheme.typography.titleMedium)
+                Text("Use two or more fingers together, then pinch, spread or rotate.")
+                Box(
+                    Modifier.fillMaxWidth().height(180.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp))
+                        .pointerInput(Unit) {
+                            awaitPointerEventScope {
+                                while (true) {
+                                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                                    val active = event.changes.count { it.pressed }
+                                    if (active > maxPointers) maxPointers = active
+                                }
+                            }
+                        }
+                        .pointerInput(Unit) {
+                            detectTransformGestures { _, pan, zoomChange, rotationChange ->
+                                if (zoomChange != 1f || rotationChange != 0f || pan != androidx.compose.ui.geometry.Offset.Zero) {
+                                    transformSeen = true
+                                    zoom = (zoom * zoomChange).coerceIn(0.5f, 3f)
+                                    rotation += rotationChange
+                                }
+                            }
+                        }
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(10.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Touch here", style = MaterialTheme.typography.titleMedium)
+                        Text("Detected max fingers: $maxPointers")
+                        Text("Zoom: ${"%.2f".format(zoom)}× · Rotation: ${"%.0f".format(rotation)}°")
+                    }
+                }
+                Text(if (maxPointers >= 2) "Multi-touch input detected." else "Multi-touch not yet confirmed.")
+                Text(if (transformSeen) "Pan / pinch / rotate gesture detected." else "Try moving, pinching and rotating your fingers.")
+                OutlinedButton(onClick = { maxPointers = 0; transformSeen = false; zoom = 1f; rotation = 0f }) { Text("Reset touch test") }
+            }
+        }
+    }
+}

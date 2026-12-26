@@ -87,7 +87,9 @@ fun HardwareInspectionScreen(db: AuditDatabase, context: Context, navigate: (Str
     var running by remember { mutableStateOf(false) }
     AuditPage("Hardware Inspection", "Run supported device readings and guided observations.", navigate) {
         AuditCard("Automated checks", "Battery charge level, charging state, internal storage and available sensor inventory.")
-        AuditCard("Guided checks", "Display visibility, touch coverage, camera, microphone, speaker and physical controls require user observation.")
+        AuditCard("Guided checks", "Display visibility, speaker and physical controls require user observation. Camera, microphone and advanced touch diagnostics are available below.")
+        CameraMicrophoneDiagnostics(context)
+        AdvancedTouchDiagnostics()
         Button(
             enabled = !running,
             onClick = {
