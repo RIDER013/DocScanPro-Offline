@@ -1,5 +1,7 @@
 package com.rider.smartphoneaudit.core.domain
 
+import com.rider.smartphoneaudit.core.data.AuditTestRecordEntity
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
