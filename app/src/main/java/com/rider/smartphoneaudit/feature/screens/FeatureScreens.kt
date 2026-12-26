@@ -73,6 +73,7 @@ fun DashboardScreen(db: AuditDatabase, navigate: (String) -> Unit) {
 @Composable
 fun CoreEnginesScreen(db: AuditDatabase, navigate: (String) -> Unit) {
     AuditPage(stringResource(R.string.core_engines_title), stringResource(R.string.core_engines_subtitle), navigate) {
+        DeviceIntelligencePanel(LocalContext.current)
         listOf(
             stringResource(R.string.core_capability) to stringResource(R.string.core_capability_body),
             stringResource(R.string.core_reliability) to stringResource(R.string.core_reliability_body),
