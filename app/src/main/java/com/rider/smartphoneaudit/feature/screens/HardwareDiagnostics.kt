@@ -59,7 +59,7 @@ private fun CameraDiagnosticCard(context: Context) {
     var lensFacing by remember { mutableIntStateOf(CameraSelector.LENS_FACING_BACK) }
     var cameraProvider by remember { mutableStateOf<ProcessCameraProvider?>(null) }
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
-    var status by remember { mutableStateOf("Camera test not run.") }
+    var status by remember { mutableStateOf(context.getString(R.string.camera_test_not_run)) }
     val previewView = remember { PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER } }
 
     DisposableEffect(granted, lensFacing, lifecycleOwner) {
@@ -75,9 +75,9 @@ private fun CameraDiagnosticCard(context: Context) {
                     provider.unbindAll()
                     provider.bindToLifecycle(lifecycleOwner, selector, preview, capture)
                     imageCapture = capture
-                    status = if (lensFacing == CameraSelector.LENS_FACING_FRONT) "Front camera preview active." else "Rear camera preview active."
+                    status = if (lensFacing == CameraSelector.LENS_FACING_FRONT) context.getString(R.string.front_camera_active) else context.getString(R.string.rear_camera_active)
                 } catch (error: Exception) {
-                    status = "Camera unavailable: ${error.localizedMessage ?: "device/permission restriction"}"
+                    status = context.getString(R.string.camera_unavailable, error.localizedMessage ?: context.getString(R.string.device_permission_restriction))
                     imageCapture = null
                 }
             }, ContextCompat.getMainExecutor(context))
@@ -107,11 +107,11 @@ private fun CameraDiagnosticCard(context: Context) {
                     capture.takePicture(options, ContextCompat.getMainExecutor(context), object : ImageCapture.OnImageSavedCallback {
                         override fun onImageSaved(result: ImageCapture.OutputFileResults) {
                             val removed = !temp.exists() || temp.delete()
-                            status = if (removed) "Capture callback succeeded; temporary image deleted." else "Capture succeeded; temporary file cleanup needs attention."
+                            status = if (removed) context.getString(R.string.capture_success_deleted) else context.getString(R.string.capture_cleanup_attention)
                         }
                         override fun onError(exception: ImageCaptureException) {
                             temp.delete()
-                            status = "Capture not completed: ${exception.message ?: "camera error"}"
+                            status = context.getString(R.string.capture_not_completed, exception.message ?: context.getString(R.string.camera_error))
                         }
                     })
                 }) { Text(auditText("Test capture")) }
@@ -132,7 +132,7 @@ private fun MicrophoneDiagnosticCard(context: Context) {
     var player by remember { mutableStateOf<MediaPlayer?>(null) }
     var recording by remember { mutableStateOf(false) }
     var recordingFile by remember { mutableStateOf<File?>(null) }
-    var status by remember { mutableStateOf("Microphone test not run.") }
+    var status by remember { mutableStateOf(context.getString(R.string.microphone_test_not_run)) }
 
     DisposableEffect(Unit) {
         onDispose {
@@ -165,18 +165,18 @@ private fun MicrophoneDiagnosticCard(context: Context) {
                         recordingFile?.delete()
                         recordingFile = file
                         recording = true
-                        status = "Recording… press Stop when finished."
+                        status = context.getString(R.string.recording_press_stop)
                     } catch (error: Exception) {
                         recording = false
-                        status = "Recording unavailable: ${error.localizedMessage ?: "microphone error"}"
+                        status = context.getString(R.string.recording_unavailable, error.localizedMessage ?: context.getString(R.string.microphone_error))
                     }
                 }) { Text(auditText("Start recording")) }
                 Button(enabled = recording, onClick = {
                     try {
                         recorder?.stop()
-                        status = "Recording saved temporarily. Play it back to confirm the result."
+                        status = context.getString(R.string.recording_saved_temporarily)
                     } catch (error: Exception) {
-                        status = "Recording was too short or could not be finalized."
+                        status = context.getString(R.string.recording_too_short)
                         recordingFile?.delete()
                         recordingFile = null
                     } finally {
@@ -191,13 +191,13 @@ private fun MicrophoneDiagnosticCard(context: Context) {
                     player?.release()
                     player = MediaPlayer().apply {
                         setDataSource(recordingFile!!.absolutePath)
-                        setOnCompletionListener { it.release(); player = null; status = "Playback finished. Confirm whether the sample was audible." }
+                        setOnCompletionListener { it.release(); player = null; status = context.getString(R.string.playback_finished) }
                         prepare()
                         start()
                     }
-                    status = "Playing recorded sample."
+                    status = context.getString(R.string.playing_sample)
                 } catch (error: Exception) {
-                    status = "Playback unavailable: ${error.localizedMessage ?: "audio error"}"
+                    status = context.getString(R.string.playback_unavailable, error.localizedMessage ?: context.getString(R.string.audio_error))
                 }
             }) { Text(auditText("Play recording")) }
             Text(status, style = MaterialTheme.typography.bodySmall)
@@ -208,6 +208,7 @@ private fun MicrophoneDiagnosticCard(context: Context) {
 
 @Composable
 fun AdvancedTouchDiagnostics() {
+    val context = LocalContext.current
     var visited by remember { mutableStateOf(setOf<Int>()) }
     var maxPointers by remember { mutableIntStateOf(0) }
     var transformSeen by remember { mutableStateOf(false) }
@@ -244,7 +245,7 @@ fun AdvancedTouchDiagnostics() {
                         }
                     }
                 }
-                Text("Grid coverage: ${visited.size}/30 cells")
+                Text(stringResource(R.string.grid_coverage, visited.size))
                 OutlinedButton(onClick = { visited = emptySet() }) { Text(auditText("Reset grid")) }
             }
         }
@@ -277,12 +278,12 @@ fun AdvancedTouchDiagnostics() {
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(auditText("Touch here"), style = MaterialTheme.typography.titleMedium)
-                        Text(auditText("Detected max fingers: $maxPointers"))
-                        Text("Zoom: ${"%.2f".format(zoom)}× · Rotation: ${"%.0f".format(rotation)}°")
+                        Text(auditText(stringResource(R.string.detected_max_fingers, maxPointers)))
+                        Text(stringResource(R.string.zoom_rotation, "%.2f".format(zoom), "%.0f".format(rotation)))
                     }
                 }
-                Text(if (maxPointers >= 2) "Multi-touch input detected." else "Multi-touch not yet confirmed.")
-                Text(if (transformSeen) "Pan / pinch / rotate gesture detected." else "Try moving, pinching and rotating your fingers.")
+                Text(if (maxPointers >= 2) stringResource(R.string.multitouch_detected) else stringResource(R.string.multitouch_not_confirmed))
+                Text(if (transformSeen) stringResource(R.string.transform_detected) else stringResource(R.string.try_transform_gesture))
                 OutlinedButton(onClick = { maxPointers = 0; transformSeen = false; zoom = 1f; rotation = 0f }) { Text(auditText("Reset touch test")) }
             }
         }

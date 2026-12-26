@@ -20,7 +20,7 @@ fun LocalBackupControls(database: AuditDatabase, context: Context) {
     var mode by remember { mutableStateOf(BackupRestoreMode.MERGE) }
     var pendingReplaceUri by remember { mutableStateOf<Uri?>(null) }
     var busy by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf("Back up all local customer, device, inspection, test, repair and technician-note records.") }
+    var status by remember { mutableStateOf(context.getString(R.string.backup_status_initial)) }
 
     fun restore(uri: Uri, restoreMode: BackupRestoreMode) {
         scope.launch {
@@ -43,9 +43,9 @@ fun LocalBackupControls(database: AuditDatabase, context: Context) {
                     String(bytes, Charsets.UTF_8)
                 }
                 val result = LocalBackupManager.restoreJson(database, json, restoreMode)
-                status = "${restoreMode.name} restore complete: ${result.customers} customers, ${result.devices} devices, ${result.sessions} inspections, ${result.tests} test results, ${result.repairs} repair jobs and ${result.notes} notes."
+                status = context.getString(R.string.restore_complete, context.getString(if (restoreMode == BackupRestoreMode.MERGE) R.string.merge else R.string.replace), result.customers, result.devices, result.sessions, result.tests, result.repairs, result.notes)
             } catch (error: Exception) {
-                status = "Restore rejected; existing records were not partially imported. ${error.localizedMessage ?: "Invalid backup file."}"
+                status = context.getString(R.string.restore_rejected, error.localizedMessage ?: context.getString(R.string.invalid_backup_file))
             } finally { busy = false }
         }
     }
@@ -59,9 +59,9 @@ fun LocalBackupControls(database: AuditDatabase, context: Context) {
                     context.contentResolver.openOutputStream(uri, "w")?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
                         ?: error("Could not write to the selected backup location.")
                 }
-                status = "Backup exported successfully. Keep the file somewhere safe."
+                status = context.getString(R.string.backup_exported)
             } catch (error: Exception) {
-                status = "Backup export failed: ${error.localizedMessage ?: "storage error"}"
+                status = context.getString(R.string.backup_export_failed, error.localizedMessage ?: context.getString(R.string.storage_error))
             } finally { busy = false }
         }
     }
