@@ -32,7 +32,7 @@ import java.util.Date
 @Composable
 private fun AuditPage(title: String, subtitle: String, navigate: (String) -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("SMARTPHONE AUDIT", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         content()
@@ -298,14 +298,14 @@ fun SettingsQualityScreen(db: AuditDatabase, repository: SettingsRepository, con
         LocalBackupControls(db, context)
         Text(stringResource(R.string.release_checklist), style = MaterialTheme.typography.titleLarge)
         listOf(
-            "Functional checks reviewed on physical devices",
-            "Permission denial and unsupported hardware paths verified",
-            "Database backup/restore and deletion validated",
-            "PDF export and sharing reviewed",
-            "Accessibility and screen-reader checks completed",
-            "API 24+ device matrix tested",
-            "Privacy and offline network behaviour independently verified"
-        ).forEach { item -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Text("□"); Text(item) } }
+            R.string.checklist_functional,
+            R.string.checklist_permissions,
+            R.string.checklist_backup,
+            R.string.checklist_pdf,
+            R.string.checklist_accessibility,
+            R.string.checklist_api,
+            R.string.checklist_privacy
+        ).forEach { item -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Text("□"); Text(stringResource(item)) } }
         Text(stringResource(R.string.release_not_verified), color = MaterialTheme.colorScheme.error)
     }
 }
