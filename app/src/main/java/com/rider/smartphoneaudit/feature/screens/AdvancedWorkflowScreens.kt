@@ -14,8 +14,11 @@ import android.hardware.usb.UsbManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
+import android.location.LocationManager
 import android.os.BatteryManager
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -355,6 +358,11 @@ fun RepairIntelligenceWorkflowScreen(db: AuditDatabase, navigate: (String) -> Un
 
 @Composable
 fun ConnectivityDiagnostics(context: Context) {
+    var refreshCount by remember { mutableIntStateOf(0) }
+    var locationGranted by remember { mutableStateOf(context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED || context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) }
+    val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+        locationGranted = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true || grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+    }
     val pm = context.packageManager
     val wifiSupported = pm.hasSystemFeature(PackageManager.FEATURE_WIFI)
     val bluetoothSupported = pm.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH)
@@ -370,7 +378,9 @@ fun ConnectivityDiagnostics(context: Context) {
     val network = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     val caps = runCatching { network.getNetworkCapabilities(network.activeNetwork) }.getOrNull()
     val mobile = if (caps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true) context.getString(R.string.connectivity_connected) else context.getString(R.string.connectivity_disconnected)
-    val locationGranted = context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    val gpsProviderEnabled = if (locationGranted) runCatching {
+        (context.getSystemService(Context.LOCATION_SERVICE) as LocationManager).isProviderEnabled(LocationManager.GPS_PROVIDER)
+    }.getOrDefault(false) else false
     val usbCount = runCatching { (context.getSystemService(Context.USB_SERVICE) as UsbManager).deviceList.size }.getOrDefault(0)
     val battery = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
     val plug = battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
@@ -389,6 +399,9 @@ fun ConnectivityDiagnostics(context: Context) {
         Text(context.getString(R.string.connectivity_mobile, mobile))
         Text(context.getString(R.string.connectivity_gps, if (gpsSupported) context.getString(R.string.feature_available) else context.getString(R.string.connectivity_not_supported)))
         Text(context.getString(R.string.connectivity_location_permission, if (locationGranted) context.getString(R.string.permission_granted) else context.getString(R.string.permission_not_granted)))
+        Text("GPS provider: " + when { !gpsSupported -> "Not supported"; !locationGranted -> "Permission required"; gpsProviderEnabled -> "Enabled"; else -> "Disabled" })
+        if (!locationGranted) Button(onClick = { locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }) { Text("Allow location for GPS check") }
+        Button(onClick = { refreshCount++ }, modifier = Modifier.fillMaxWidth()) { Text("Refresh connectivity status ($refreshCount)") }
         Text(context.getString(R.string.connectivity_usb, usbCount, source))
     }
 }
