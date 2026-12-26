@@ -230,6 +230,7 @@ fun AdvancedTouchDiagnostics() {
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(auditText("Advanced touch diagnostics"), style = MaterialTheme.typography.titleLarge)
+        RiderAiTestGuide("Touchscreen ani multi-touch", listOf("Touch coverage grid madhil pratyek square ekda tap kara.", "Grid madhye kahi square mark hot nahi ka paha.", "Multi-touch pad var don fingers ekatra theva.", "Pinch/spread ani rotate gesture karun response paha."), "Sagle grid cells tap register kartat ka ani don kiwa adhik fingers/gestures detect hotat ka.", "Ha user-guided touch response check aahe; display panel chi complete certification nahi.")
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(auditText("Touch coverage grid"), style = MaterialTheme.typography.titleMedium)
