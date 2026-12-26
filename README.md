@@ -482,3 +482,11 @@ This audit reflects the implementation update on `main`. “Implemented” means
 - GitHub Actions CI verifies the configured JVM unit tests and Debug APK build only.
 - CI does not certify hardware behaviour, QR scanning by third-party apps, PDF rendering across all PDF viewers, TalkBack accessibility, privacy/security or release readiness.
 - Overall feature completion remains **PARTIAL — NOT RELEASE READY** until the outstanding acceptance work is completed and verified.
+
+
+### 13.14 Physical launch crash investigation — 2026-12-26
+- Confirmed startup configuration defect: `MainActivity` extends `AppCompatActivity`, but the manifest supplied the platform `Theme.Material.Light.NoActionBar`. AppCompat requires an AppCompat-derived theme and can throw while installing the activity content view. The manifest now uses `Theme.SmartphoneAudit`, inheriting `Theme.AppCompat.DayNight.NoActionBar`.
+- The declared `.SmartphoneAuditApp` application class, launcher activity registration and FileProvider authority/path configuration were checked against source references.
+- DataStore now replaces a corrupt preferences file and recovers from transient `IOException` reads with safe defaults; unsupported stored language/theme values are normalized.
+- Navigation destinations now have one enum-backed source of truth; unknown internal navigation requests fall back to the dashboard, and missing screen registrations render an explicit unavailable state instead of a blank route.
+- Room is version 3 with explicit v1→v2 and v2→v3 migrations, no destructive fallback, and suspend/Flow DAO access (no main-thread query opt-in). Existing migration SQL matches the version 1 and 2 entity evolution reviewed in repository history. A physical-device launch and upgrade test is still required to confirm device-specific behaviour.

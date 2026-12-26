@@ -279,11 +279,17 @@ fun RepairIntelligenceWorkflowScreen(db: AuditDatabase, navigate: (String) -> Un
         if (!validPair) Text(stringResource(R.string.compare_same_device_required), color = MaterialTheme.colorScheme.error)
         Button(enabled = validPair, onClick = {
             scope.launch {
-                val oldRows = db.auditTestRecordDao().getForInspection(before!!.id)
-                val newRows = db.auditTestRecordDao().getForInspection(after!!.id)
+                val beforeSession = before ?: return@launch
+                val afterSession = after ?: return@launch
+                if (beforeSession.id == afterSession.id || beforeSession.deviceId != afterSession.deviceId || beforeSession.createdAt >= afterSession.createdAt) {
+                    message = context.getString(R.string.compare_same_device_required)
+                    return@launch
+                }
+                val oldRows = db.auditTestRecordDao().getForInspection(beforeSession.id)
+                val newRows = db.auditTestRecordDao().getForInspection(afterSession.id)
                 results = InspectionComparisonEngine.compare(oldRows, newRows)
                 val summary = results.groupingBy { it.outcome.name }.eachCount().entries.joinToString { it.key + ":" + it.value }
-                db.comparisonRecordDao().insert(ComparisonRecordEntity(deviceId = before.deviceId, beforeInspectionId = before.id, afterInspectionId = after.id, summary = summary))
+                db.comparisonRecordDao().insert(ComparisonRecordEntity(deviceId = beforeSession.deviceId, beforeInspectionId = beforeSession.id, afterInspectionId = afterSession.id, summary = summary))
                 message = context.getString(R.string.compare_saved)
             }
         }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.compare_run_selected)) }
@@ -325,8 +331,9 @@ fun RepairIntelligenceWorkflowScreen(db: AuditDatabase, navigate: (String) -> Un
         OutlinedTextField(note, { note = it }, label = { Text(stringResource(R.string.retest_note)) }, modifier = Modifier.fillMaxWidth())
         Button(enabled = before != null && (daysText.toIntOrNull() ?: 0) in 1..365, onClick = {
             scope.launch {
-                val dueDays = daysText.toLong()
-                db.retestReminderDao().insert(RetestReminderEntity(deviceId = before!!.deviceId, inspectionId = before.id, dueAt = System.currentTimeMillis() + dueDays * 24L * 60L * 60L * 1000L, note = note.trim()))
+                val reminderSession = before ?: return@launch
+                val dueDays = daysText.toLongOrNull()?.takeIf { it in 1L..365L } ?: return@launch
+                db.retestReminderDao().insert(RetestReminderEntity(deviceId = reminderSession.deviceId, inspectionId = reminderSession.id, dueAt = System.currentTimeMillis() + dueDays * 24L * 60L * 60L * 1000L, note = note.trim()))
                 message = context.getString(R.string.retest_created); note = ""
             }
         }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.retest_create)) }

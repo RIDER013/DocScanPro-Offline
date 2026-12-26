@@ -182,7 +182,9 @@ fun HardwareInspectionScreen(db: AuditDatabase, context: Context, navigate: (Str
                                 evidenceSource = "SensorManager"
                             ))
                         }
-                        db.inspectionDao().update(db.inspectionDao().getById(inspectionId)!!.copy(isCompleted = true, completedAt = System.currentTimeMillis()))
+                        val completedSession = db.inspectionDao().getById(inspectionId)
+                            ?: throw IllegalStateException("Inspection session was removed before completion.")
+                        db.inspectionDao().update(completedSession.copy(isCompleted = true, completedAt = System.currentTimeMillis()))
                         message = context.getString(R.string.inspection_saved_summary, inspectionId, percent?.let { "%.0f%%".format(it) } ?: context.getString(R.string.value_unavailable), "%.2f".format(free))
                     } catch (error: Exception) {
                         message = context.getString(R.string.inspection_failed, error.localizedMessage ?: context.getString(R.string.unknown_error))

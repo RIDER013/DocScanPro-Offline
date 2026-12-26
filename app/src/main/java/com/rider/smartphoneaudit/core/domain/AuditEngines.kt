@@ -126,10 +126,14 @@ object InspectionComparisonEngine {
                 new == null || new.status == "NOT_TESTED" -> ComparisonOutcome.NOT_RETESTED
                 old.status == "UNAVAILABLE" || new.status == "UNAVAILABLE" -> ComparisonOutcome.UNAVAILABLE
                 old.status == new.status && old.measuredValue == new.measuredValue && old.unit == new.unit -> ComparisonOutcome.UNCHANGED
-                old.status != new.status && knownConditionRank(old.status) != null && knownConditionRank(new.status) != null -> when {
-                    knownConditionRank(new.status)!! < knownConditionRank(old.status)!! -> ComparisonOutcome.IMPROVED
-                    knownConditionRank(new.status)!! > knownConditionRank(old.status)!! -> ComparisonOutcome.WORSENED
-                    else -> ComparisonOutcome.UNCHANGED
+                old.status != new.status && knownConditionRank(old.status) != null && knownConditionRank(new.status) != null -> {
+                    val oldRank = knownConditionRank(old.status) ?: Int.MAX_VALUE
+                    val newRank = knownConditionRank(new.status) ?: Int.MAX_VALUE
+                    when {
+                        newRank < oldRank -> ComparisonOutcome.IMPROVED
+                        newRank > oldRank -> ComparisonOutcome.WORSENED
+                        else -> ComparisonOutcome.UNCHANGED
+                    }
                 }
                 old.measuredValue != null && new.measuredValue != null && old.unit == new.unit -> ComparisonOutcome.MEASUREMENT_CHANGED
                 else -> ComparisonOutcome.STATUS_CHANGED

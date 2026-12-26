@@ -508,4 +508,5 @@
     <string name="shop_no_saved_technicians">No saved technician names yet</string>
     <string name="job_intake_date">Intake created: %1$s</string>
 
+    <string name="navigation_screen_unavailable">This section is temporarily unavailable. Return to the dashboard.</string>
 </resources>

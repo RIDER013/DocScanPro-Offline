@@ -215,8 +215,14 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
             OutlinedTextField(editCustomerPhone, { editCustomerPhone = it }, label = { Text(auditText("Edit customer contact")) }, modifier = Modifier.fillMaxWidth())
             Button(enabled = editCustomerName.isNotBlank(), onClick = {
                 scope.launch {
-                    val selected = db.customerDao().getById(selectedCustomerId!!)
-                    if (selected != null) db.customerDao().update(selected.copy(name = editCustomerName.trim(), phone = editCustomerPhone.trim()))
+                    val customerId = selectedCustomerId ?: return@launch
+                    val selected = db.customerDao().getById(customerId)
+                    if (selected == null) {
+                        selectedCustomerId = null
+                        message = context.getString(R.string.unknown_error)
+                        return@launch
+                    }
+                    db.customerDao().update(selected.copy(name = editCustomerName.trim(), phone = editCustomerPhone.trim()))
                     message = context.getString(R.string.customer_profile_updated)
                 }
             }, modifier = Modifier.fillMaxWidth()) { Text(auditText("Save customer profile")) }
@@ -317,7 +323,7 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
                     scope.launch {
                         db.repairRecordDao().insert(
                             RepairRecordEntity(
-                                deviceId = selectedDeviceId!!, inspectionId = linkedSessionId,
+                                deviceId = selectedDeviceId ?: return@launch, inspectionId = linkedSessionId,
                                 title = jobTitle.trim(), customerReportedIssue = reportedIssue.trim(), notes = serviceNotes.trim(),
                                 technician = technician.trim(), workSummary = workSummary.trim(),
                                 customerId = selectedCustomerId, status = "OPEN"

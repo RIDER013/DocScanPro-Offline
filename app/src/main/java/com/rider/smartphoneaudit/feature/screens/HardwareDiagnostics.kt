@@ -193,7 +193,9 @@ private fun MicrophoneDiagnosticCard(context: Context) {
                 try {
                     player?.release()
                     player = MediaPlayer().apply {
-                        setDataSource(recordingFile!!.absolutePath)
+                        val playbackFile = recordingFile?.takeIf { it.isFile }
+                            ?: throw IllegalStateException("The temporary recording is no longer available.")
+                        setDataSource(playbackFile.absolutePath)
                         setOnCompletionListener { it.release(); player = null; status = context.getString(R.string.playback_finished) }
                         prepare()
                         start()
