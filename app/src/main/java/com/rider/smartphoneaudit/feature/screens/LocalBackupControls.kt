@@ -74,28 +74,28 @@ fun LocalBackupControls(database: AuditDatabase, context: Context) {
 
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text("Local backup & restore", style = MaterialTheme.typography.titleLarge)
-            Text("Export uses Android's file picker. No cloud account or storage permission is required. Backup files include customer contact details; store them securely.")
+            Text(auditText("Local backup & restore"), style = MaterialTheme.typography.titleLarge)
+            Text(auditText("Export uses Android's file picker. No cloud account or storage permission is required. Backup files include customer contact details; store them securely."))
             Button(enabled = !busy, onClick = { createBackup.launch("smartphone-audit-backup.json") }, modifier = Modifier.fillMaxWidth()) {
                 Text(if (busy) "Working…" else "Export local backup")
             }
-            Text("Restore behaviour", style = MaterialTheme.typography.titleMedium)
+            Text(auditText("Restore behaviour"), style = MaterialTheme.typography.titleMedium)
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 RadioButton(selected = mode == BackupRestoreMode.MERGE, onClick = { mode = BackupRestoreMode.MERGE }, enabled = !busy)
                 Column(Modifier.weight(1f)) {
-                    Text("Merge")
-                    Text("Add backup records alongside current data; IDs and links are remapped.", style = MaterialTheme.typography.bodySmall)
+                    Text(auditText("Merge"))
+                    Text(auditText("Add backup records alongside current data; IDs and links are remapped."), style = MaterialTheme.typography.bodySmall)
                 }
             }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 RadioButton(selected = mode == BackupRestoreMode.REPLACE, onClick = { mode = BackupRestoreMode.REPLACE }, enabled = !busy)
                 Column(Modifier.weight(1f)) {
-                    Text("Replace")
-                    Text("Delete current local records and replace them with the selected backup.", style = MaterialTheme.typography.bodySmall)
+                    Text(auditText("Replace"))
+                    Text(auditText("Delete current local records and replace them with the selected backup."), style = MaterialTheme.typography.bodySmall)
                 }
             }
             OutlinedButton(enabled = !busy, onClick = { openBackup.launch(arrayOf("application/json", "text/*")) }, modifier = Modifier.fillMaxWidth()) {
-                Text("Choose backup to restore")
+                Text(auditText("Choose backup to restore"))
             }
             Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -104,16 +104,16 @@ fun LocalBackupControls(database: AuditDatabase, context: Context) {
     if (pendingReplaceUri != null) {
         AlertDialog(
             onDismissRequest = { pendingReplaceUri = null },
-            title = { Text("Replace all local records?") },
-            text = { Text("This removes the current customers, devices, inspections, results, repair jobs and notes before importing the selected validated backup. Export a backup first if you need to keep the current data.") },
+            title = { Text(auditText("Replace all local records?")) },
+            text = { Text(auditText("This removes the current customers, devices, inspections, results, repair jobs and notes before importing the selected validated backup. Export a backup first if you need to keep the current data.")) },
             confirmButton = {
                 TextButton(onClick = {
                     val uri = pendingReplaceUri
                     pendingReplaceUri = null
                     if (uri != null) restore(uri, BackupRestoreMode.REPLACE)
-                }) { Text("Replace records") }
+                }) { Text(auditText("Replace records")) }
             },
-            dismissButton = { TextButton(onClick = { pendingReplaceUri = null }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { pendingReplaceUri = null }) { Text(auditText("Cancel")) } }
         )
     }
 }

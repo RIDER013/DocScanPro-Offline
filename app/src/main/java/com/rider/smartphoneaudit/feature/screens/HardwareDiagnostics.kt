@@ -41,10 +41,10 @@ import kotlin.math.floor
 @Composable
 fun CameraMicrophoneDiagnostics(context: Context) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Camera diagnostics", style = MaterialTheme.typography.titleLarge)
+        Text(auditText("Camera diagnostics"), style = MaterialTheme.typography.titleLarge)
         CameraDiagnosticCard(context)
         HorizontalDivider()
-        Text("Microphone diagnostics", style = MaterialTheme.typography.titleLarge)
+        Text(auditText("Microphone diagnostics"), style = MaterialTheme.typography.titleLarge)
         MicrophoneDiagnosticCard(context)
     }
 }
@@ -93,8 +93,8 @@ private fun CameraDiagnosticCard(context: Context) {
             if (granted) {
                 AndroidView(factory = { previewView }, modifier = Modifier.fillMaxWidth().height(190.dp))
             } else {
-                Text("Camera permission is required only while running this test.")
-                Button(onClick = { permission.launch(Manifest.permission.CAMERA) }) { Text("Allow camera for test") }
+                Text(auditText("Camera permission is required only while running this test."))
+                Button(onClick = { permission.launch(Manifest.permission.CAMERA) }) { Text(auditText("Allow camera for test")) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(enabled = granted, onClick = {
@@ -114,10 +114,10 @@ private fun CameraDiagnosticCard(context: Context) {
                             status = "Capture not completed: ${exception.message ?: "camera error"}"
                         }
                     })
-                }) { Text("Test capture") }
+                }) { Text(auditText("Test capture")) }
             }
             Text(status, style = MaterialTheme.typography.bodySmall)
-            Text("No image is retained in inspection history or reports.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(auditText("No image is retained in inspection history or reports."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -144,9 +144,9 @@ private fun MicrophoneDiagnosticCard(context: Context) {
 
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Record a short sample, then play it back to check microphone input and the active audio output.")
+            Text(auditText("Record a short sample, then play it back to check microphone input and the active audio output."))
             if (!granted) {
-                Button(onClick = { permission.launch(Manifest.permission.RECORD_AUDIO) }) { Text("Allow microphone for test") }
+                Button(onClick = { permission.launch(Manifest.permission.RECORD_AUDIO) }) { Text(auditText("Allow microphone for test")) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(enabled = granted && !recording, onClick = {
@@ -170,7 +170,7 @@ private fun MicrophoneDiagnosticCard(context: Context) {
                         recording = false
                         status = "Recording unavailable: ${error.localizedMessage ?: "microphone error"}"
                     }
-                }) { Text("Start recording") }
+                }) { Text(auditText("Start recording")) }
                 Button(enabled = recording, onClick = {
                     try {
                         recorder?.stop()
@@ -184,7 +184,7 @@ private fun MicrophoneDiagnosticCard(context: Context) {
                         recorder = null
                         recording = false
                     }
-                }) { Text("Stop") }
+                }) { Text(auditText("Stop")) }
             }
             Button(enabled = !recording && recordingFile?.exists() == true, onClick = {
                 try {
@@ -199,9 +199,9 @@ private fun MicrophoneDiagnosticCard(context: Context) {
                 } catch (error: Exception) {
                     status = "Playback unavailable: ${error.localizedMessage ?: "audio error"}"
                 }
-            }) { Text("Play recording") }
+            }) { Text(auditText("Play recording")) }
             Text(status, style = MaterialTheme.typography.bodySmall)
-            Text("Recording stays in temporary app cache and is deleted when this screen is left.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(auditText("Recording stays in temporary app cache and is deleted when this screen is left."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -215,11 +215,11 @@ fun AdvancedTouchDiagnostics() {
     var rotation by remember { mutableFloatStateOf(0f) }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Advanced touch diagnostics", style = MaterialTheme.typography.titleLarge)
+        Text(auditText("Advanced touch diagnostics"), style = MaterialTheme.typography.titleLarge)
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Touch coverage grid", style = MaterialTheme.typography.titleMedium)
-                Text("Tap each square. Coverage is based on your touch input, not automatic panel certification.")
+                Text(auditText("Touch coverage grid"), style = MaterialTheme.typography.titleMedium)
+                Text(auditText("Tap each square. Coverage is based on your touch input, not automatic panel certification."))
                 Box(
                     Modifier.fillMaxWidth().height(230.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp))
                         .pointerInput(Unit) {
@@ -245,13 +245,13 @@ fun AdvancedTouchDiagnostics() {
                     }
                 }
                 Text("Grid coverage: ${visited.size}/30 cells")
-                OutlinedButton(onClick = { visited = emptySet() }) { Text("Reset grid") }
+                OutlinedButton(onClick = { visited = emptySet() }) { Text(auditText("Reset grid")) }
             }
         }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Multi-touch and gesture pad", style = MaterialTheme.typography.titleMedium)
-                Text("Use two or more fingers together, then pinch, spread or rotate.")
+                Text(auditText("Multi-touch and gesture pad"), style = MaterialTheme.typography.titleMedium)
+                Text(auditText("Use two or more fingers together, then pinch, spread or rotate."))
                 Box(
                     Modifier.fillMaxWidth().height(180.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp))
                         .pointerInput(Unit) {
@@ -276,14 +276,14 @@ fun AdvancedTouchDiagnostics() {
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Touch here", style = MaterialTheme.typography.titleMedium)
-                        Text("Detected max fingers: $maxPointers")
+                        Text(auditText("Touch here"), style = MaterialTheme.typography.titleMedium)
+                        Text(auditText("Detected max fingers: $maxPointers"))
                         Text("Zoom: ${"%.2f".format(zoom)}× · Rotation: ${"%.0f".format(rotation)}°")
                     }
                 }
                 Text(if (maxPointers >= 2) "Multi-touch input detected." else "Multi-touch not yet confirmed.")
                 Text(if (transformSeen) "Pan / pinch / rotate gesture detected." else "Try moving, pinching and rotating your fingers.")
-                OutlinedButton(onClick = { maxPointers = 0; transformSeen = false; zoom = 1f; rotation = 0f }) { Text("Reset touch test") }
+                OutlinedButton(onClick = { maxPointers = 0; transformSeen = false; zoom = 1f; rotation = 0f }) { Text(auditText("Reset touch test")) }
             }
         }
     }

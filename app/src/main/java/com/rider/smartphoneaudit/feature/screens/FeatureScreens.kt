@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import com.rider.smartphoneaudit.R
+import com.rider.smartphoneaudit.feature.screens.auditText
 import androidx.core.content.FileProvider
 import com.rider.smartphoneaudit.core.data.*
 import com.rider.smartphoneaudit.core.domain.*
@@ -33,8 +34,8 @@ import java.util.Date
 private fun AuditPage(title: String, subtitle: String, navigate: (String) -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(auditText(title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Text(auditText(subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         content()
         Spacer(Modifier.height(68.dp))
     }
@@ -44,8 +45,8 @@ private fun AuditPage(title: String, subtitle: String, navigate: (String) -> Uni
 private fun AuditCard(title: String, body: String, trailing: (@Composable () -> Unit)? = null) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(body, style = MaterialTheme.typography.bodyMedium)
+            Text(auditText(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(auditText(body), style = MaterialTheme.typography.bodyMedium)
             trailing?.invoke()
         }
     }
