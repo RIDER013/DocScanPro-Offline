@@ -167,4 +167,15 @@
     <string name="core_privacy_body">वर्तमान कार्यान्वयन संवेदनशील डिवाइस पहचानकर्ता एकत्र नहीं करता।</string>
     <string name="core_offline">ऑफलाइन इंटेलिजेंस</string>
     <string name="core_offline_body">व्याख्याएं निश्चित स्थानीय नियमों पर आधारित हैं, जनरेटिव AI नहीं।</string>
+    <string name="status_measured">मापा गया</string>
+    <string name="status_guided">निर्देशित</string>
+    <string name="status_inconclusive">अनिर्णायक</string>
+    <string name="status_unavailable">अनुपलब्ध</string>
+    <string name="status_not_tested">जांच नहीं की गई</string>
+    <string name="value_not_supplied">उपलब्ध नहीं</string>
+    <string name="explain_measured">Android ने यह मान बताया: %1$s %2$s। %3$s</string>
+    <string name="explain_guided">यह परिणाम उपयोगकर्ता के निरीक्षण पर निर्भर करता है। %1$s</string>
+    <string name="explain_inconclusive">जांच से विश्वसनीय निष्कर्ष नहीं मिल सका। %1$s</string>
+    <string name="explain_unavailable">यह जांच इस डिवाइस या वर्तमान Android API के माध्यम से उपलब्ध नहीं है।</string>
+    <string name="explain_not_tested">यह जांच पूरी नहीं की गई है।</string>
 </resources>

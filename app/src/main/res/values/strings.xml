@@ -167,4 +167,15 @@
     <string name="core_privacy_body">No sensitive device identifiers are collected by the current implementation.</string>
     <string name="core_offline">Offline Intelligence</string>
     <string name="core_offline_body">Explanations are deterministic local rules, not generative AI.</string>
+    <string name="status_measured">Measured</string>
+    <string name="status_guided">Guided</string>
+    <string name="status_inconclusive">Inconclusive</string>
+    <string name="status_unavailable">Unavailable</string>
+    <string name="status_not_tested">Not tested</string>
+    <string name="value_not_supplied">not supplied</string>
+    <string name="explain_measured">Android reported this value: %1$s %2$s. %3$s</string>
+    <string name="explain_guided">This result depends on the user's observation. %1$s</string>
+    <string name="explain_inconclusive">The check could not reach a reliable conclusion. %1$s</string>
+    <string name="explain_unavailable">This check is not available on this device or through the current Android API.</string>
+    <string name="explain_not_tested">This check has not been completed.</string>
 </resources>

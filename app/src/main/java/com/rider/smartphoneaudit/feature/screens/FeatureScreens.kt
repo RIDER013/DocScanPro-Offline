@@ -173,7 +173,23 @@ fun SmartIntelligenceScreen(db: AuditDatabase, navigate: (String) -> Unit) {
         sessions.forEach { session ->
             OutlinedButton(onClick = { selected = session.id }, modifier = Modifier.fillMaxWidth()) { Text("Session #${session.id} · ${session.title}") }
         }
-        results.forEach { record -> AuditCard(record.testName + " · " + record.status, OfflineIntelligenceEngine.explain(record)) }
+        results.forEach { record ->
+            val statusLabel = when (record.status) {
+                "MEASURED" -> stringResource(R.string.status_measured)
+                "GUIDED" -> stringResource(R.string.status_guided)
+                "INCONCLUSIVE" -> stringResource(R.string.status_inconclusive)
+                "UNAVAILABLE" -> stringResource(R.string.status_unavailable)
+                else -> stringResource(R.string.status_not_tested)
+            }
+            val explanation = when (record.status) {
+                "MEASURED" -> stringResource(R.string.explain_measured, record.measuredValue?.toString() ?: stringResource(R.string.value_not_supplied), record.unit.orEmpty(), record.limitation)
+                "GUIDED" -> stringResource(R.string.explain_guided, record.details)
+                "INCONCLUSIVE" -> stringResource(R.string.explain_inconclusive, record.limitation)
+                "UNAVAILABLE" -> stringResource(R.string.explain_unavailable)
+                else -> stringResource(R.string.explain_not_tested)
+            }
+            AuditCard(record.testName + " · " + statusLabel, explanation)
+        }
         AuditCard(stringResource(R.string.trust_rule), stringResource(R.string.trust_rule_body))
     }
 }
