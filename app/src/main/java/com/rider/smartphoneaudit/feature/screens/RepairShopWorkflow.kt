@@ -53,7 +53,7 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
     var noteText by remember { mutableStateOf("") }
     var jobSearch by remember { mutableStateOf("") }
     var jobStatusFilter by remember { mutableStateOf("ALL") }
-    var message by remember { mutableStateOf("Customer and service records stay on this device.") }
+    var message by remember { mutableStateOf(context.getString(R.string.shop_initial_message)) }
     var pendingDeleteCustomer by remember { mutableStateOf<CustomerEntity?>(null) }
     var pendingDeleteDevice by remember { mutableStateOf<DeviceEntity?>(null) }
 
@@ -117,9 +117,9 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
                             selectedCustomerId = null
                             selectedDeviceId = null
                         }
-                        message = "Customer and linked local records deleted."
+                        message = context.getString(R.string.customer_records_deleted)
                     } catch (error: Exception) {
-                        message = "Delete failed: ${error.localizedMessage ?: "database error"}"
+                        message = context.getString(R.string.delete_failed, error.localizedMessage ?: context.getString(R.string.database_error))
                     }
                     pendingDeleteCustomer = null
                 }
@@ -147,9 +147,9 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
                             db.deviceDao().deleteById(device.id)
                         }
                         if (selectedDeviceId == device.id) selectedDeviceId = null
-                        message = "Device and linked local records deleted."
+                        message = context.getString(R.string.device_records_deleted)
                     } catch (error: Exception) {
-                        message = "Device delete failed: ${error.localizedMessage ?: "database error"}"
+                        message = context.getString(R.string.device_delete_failed, error.localizedMessage ?: context.getString(R.string.database_error))
                     }
                     pendingDeleteDevice = null
                 }
@@ -175,7 +175,7 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
                 scope.launch {
                     db.customerDao().insert(CustomerEntity(name = customerName.trim(), phone = customerPhone.trim()))
                     customerName = ""; customerPhone = ""
-                    message = "Customer saved locally."
+                    message = context.getString(R.string.customer_saved)
                 }
             },
             modifier = Modifier.fillMaxWidth()
@@ -186,7 +186,7 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(customer.name, style = MaterialTheme.typography.titleMedium)
-                    Text(if (customer.phone.isBlank()) "No contact supplied" else customer.phone)
+                    Text(if (customer.phone.isBlank()) stringResource(R.string.no_contact_supplied) else customer.phone)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = {
                             selectedCustomerId = customer.id
@@ -194,7 +194,7 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
                             linkedSessionId = null
                             editCustomerName = customer.name
                             editCustomerPhone = customer.phone
-                        }) { Text(if (selectedCustomerId == customer.id) "Selected" else "Open customer") }
+                        }) { Text(if (selectedCustomerId == customer.id) stringResource(R.string.selected) else stringResource(R.string.open_customer)) }
                         TextButton(onClick = { pendingDeleteCustomer = customer }) { Text(auditText("Delete")) }
                     }
                 }
@@ -203,7 +203,7 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
 
         HorizontalDivider()
         Text(auditText("2. Customer devices"), style = MaterialTheme.typography.titleLarge)
-        Text(selectedCustomerId?.let { customerById[it]?.name } ?: "Select a customer before adding or viewing linked devices.")
+        Text(selectedCustomerId?.let { customerById[it]?.name } ?: stringResource(R.string.select_customer_for_devices))
         if (selectedCustomerId != null) {
             OutlinedTextField(editCustomerName, { editCustomerName = it }, label = { Text(auditText("Edit customer name")) }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(editCustomerPhone, { editCustomerPhone = it }, label = { Text(auditText("Edit customer contact")) }, modifier = Modifier.fillMaxWidth())
@@ -211,7 +211,7 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
                 scope.launch {
                     val selected = db.customerDao().getById(selectedCustomerId!!)
                     if (selected != null) db.customerDao().update(selected.copy(name = editCustomerName.trim(), phone = editCustomerPhone.trim()))
-                    message = "Customer profile updated."
+                    message = context.getString(R.string.customer_profile_updated)
                 }
             }, modifier = Modifier.fillMaxWidth()) { Text(auditText("Save customer profile")) }
             OutlinedTextField(manufacturer, { manufacturer = it }, label = { Text(auditText("Manufacturer")) }, modifier = Modifier.fillMaxWidth())
@@ -231,7 +231,7 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
                         )
                         selectedDeviceId = newId
                         model = ""; deviceLabel = ""
-                        message = "Device linked to customer."
+                        message = context.getString(R.string.device_linked)
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
@@ -242,28 +242,28 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("${device.manufacturer} ${device.model}", style = MaterialTheme.typography.titleMedium)
-                        Text("Label: ${device.label.ifBlank { device.deviceName }} · Android ${device.androidVersion}")
+                        Text(stringResource(R.string.device_label_android, device.label.ifBlank { device.deviceName }, device.androidVersion))
                         OutlinedButton(onClick = { selectedDeviceId = device.id; linkedSessionId = null; editDeviceLabel = device.label }) {
-                            Text(if (selectedDeviceId == device.id) "Selected device" else "Use this device")
+                            Text(if (selectedDeviceId == device.id) stringResource(R.string.selected_device) else stringResource(R.string.use_this_device))
                         }
                         if (selectedDeviceId == device.id) {
                             OutlinedTextField(editDeviceLabel, { editDeviceLabel = it }, label = { Text(auditText("Edit device label")) }, modifier = Modifier.fillMaxWidth())
                             Button(onClick = {
                                 scope.launch {
                                     db.deviceDao().update(device.copy(label = editDeviceLabel.trim(), deviceName = editDeviceLabel.ifBlank { device.model }.trim()))
-                                    message = "Device label updated."
+                                    message = context.getString(R.string.device_label_updated)
                                 }
                             }, modifier = Modifier.fillMaxWidth()) { Text(auditText("Save device details")) }
                             TextButton(onClick = { pendingDeleteDevice = device }) { Text(auditText("Delete this device and its history")) }
                             Text(auditText("Inspection history"), style = MaterialTheme.typography.labelLarge)
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 listOf("ALL", "COMPLETED", "IN_PROGRESS").forEach { filter ->
-                                    FilterChip(selected = sessionStatusFilter == filter, onClick = { sessionStatusFilter = filter }, label = { Text(filter.replace("_", " ")) })
+                                    FilterChip(selected = sessionStatusFilter == filter, onClick = { sessionStatusFilter = filter }, label = { Text(when (filter) { "COMPLETED" -> stringResource(R.string.completed); "IN_PROGRESS" -> stringResource(R.string.in_progress); else -> stringResource(R.string.filter_all) }) })
                                 }
                             }
                             if (visibleSessions.isEmpty()) Text(auditText("No inspection sessions match this filter."))
                             visibleSessions.forEach { session ->
-                                Text("Session #${session.id} · ${session.title} · ${if (session.isCompleted) "Complete" else "In progress"}")
+                                Text(stringResource(R.string.shop_session_line, session.id, session.title, if (session.isCompleted) stringResource(R.string.completed) else stringResource(R.string.in_progress)))
                             }
                         }
                     }
@@ -273,7 +273,7 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
 
         HorizontalDivider()
         Text(auditText("3. Service intake and repair jobs"), style = MaterialTheme.typography.titleLarge)
-        Text(selectedDeviceId?.let { id -> allDevices.firstOrNull { it.id == id }?.let { "${it.manufacturer} ${it.model}" } } ?: "Select a customer device to open a service job.")
+        Text(selectedDeviceId?.let { id -> allDevices.firstOrNull { it.id == id }?.let { "${it.manufacturer} ${it.model}" } } ?: stringResource(R.string.select_device_for_job))
         if (selectedDeviceId != null) {
             OutlinedTextField(jobTitle, { jobTitle = it }, label = { Text(auditText("Job title")) }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(reportedIssue, { reportedIssue = it }, label = { Text(auditText("Customer-reported issue")) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
@@ -282,12 +282,12 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
             OutlinedTextField(serviceNotes, { serviceNotes = it }, label = { Text(auditText("Service notes")) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
             Box {
                 OutlinedButton(onClick = { sessionMenu = true }) {
-                    Text(linkedSessionId?.let { "Link inspection #$it" } ?: "Link inspection session (optional)")
+                    Text(linkedSessionId?.let { stringResource(R.string.link_inspection_number, it) } ?: stringResource(R.string.link_inspection_optional))
                 }
                 DropdownMenu(expanded = sessionMenu, onDismissRequest = { sessionMenu = false }) {
                     DropdownMenuItem(text = { Text(auditText("No linked inspection")) }, onClick = { linkedSessionId = null; sessionMenu = false })
                     sessionsForDevice.forEach { session ->
-                        DropdownMenuItem(text = { Text("Session #${session.id} · ${session.title}") }, onClick = { linkedSessionId = session.id; sessionMenu = false })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.session_button, session.id, session.title)) }, onClick = { linkedSessionId = session.id; sessionMenu = false })
                     }
                 }
             }
@@ -304,7 +304,7 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
                             )
                         )
                         jobTitle = ""; reportedIssue = ""; workSummary = ""; serviceNotes = ""; linkedSessionId = null
-                        message = "Service intake saved. Job status: OPEN."
+                        message = context.getString(R.string.service_intake_saved)
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
@@ -314,7 +314,7 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
         OutlinedTextField(jobSearch, { jobSearch = it }, label = { Text(auditText("Search jobs, customers, devices or technician")) }, modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("ALL", "OPEN", "IN_PROGRESS", "READY", "CLOSED").forEach { status ->
-                FilterChip(selected = jobStatusFilter == status, onClick = { jobStatusFilter = status }, label = { Text(status.replace("_", " ")) })
+                FilterChip(selected = jobStatusFilter == status, onClick = { jobStatusFilter = status }, label = { Text(when (status) { "IN_PROGRESS" -> stringResource(R.string.status_in_progress); "READY" -> stringResource(R.string.status_ready); "CLOSED" -> stringResource(R.string.status_closed); else -> stringResource(R.string.status_open) }) })
             }
         }
         if (visibleJobs.isEmpty()) Text(auditText("No jobs match the selected search and filters."))
@@ -327,11 +327,11 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text(job.title, style = MaterialTheme.typography.titleMedium)
-                    Text("${customer?.name ?: "No customer"} · ${device?.manufacturer.orEmpty()} ${device?.model.orEmpty()}")
-                    Text("Issue: ${job.customerReportedIssue}")
-                    Text("Status: ${job.status.replace("_", " ")} · Updated ${DateFormat.getDateTimeInstance().format(Date(job.updatedAt))}")
-                    Text("Technician: ${job.technician.ifBlank { "Not assigned" }}")
-                    Text("Linked inspection: ${job.inspectionId?.let { "#$it" } ?: "None"}")
+                    Text(stringResource(R.string.job_customer_device, customer?.name ?: stringResource(R.string.no_customer), "${device?.manufacturer.orEmpty()} ${device?.model.orEmpty()}"))
+                    Text(stringResource(R.string.job_issue, job.customerReportedIssue))
+                    Text(stringResource(R.string.job_status_updated, when (job.status) { "IN_PROGRESS" -> stringResource(R.string.status_in_progress); "READY" -> stringResource(R.string.status_ready); "CLOSED" -> stringResource(R.string.status_closed); else -> stringResource(R.string.status_open) }, DateFormat.getDateTimeInstance().format(Date(job.updatedAt))))
+                    Text(stringResource(R.string.job_technician, job.technician.ifBlank { stringResource(R.string.not_assigned) }))
+                    Text(stringResource(R.string.job_linked_inspection, job.inspectionId?.let { "#$it" } ?: stringResource(R.string.none)))
                     OutlinedTextField(editedTechnician, { editedTechnician = it }, label = { Text(auditText("Assigned technician")) }, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(editedSummary, { editedSummary = it }, label = { Text(auditText("Work summary")) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
                     OutlinedTextField(editedNotes, { editedNotes = it }, label = { Text(auditText("Service / handover notes")) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
@@ -347,14 +347,14 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
                         }
                         OutlinedButton(enabled = job.status != "CLOSED", onClick = {
                             scope.launch { db.repairRecordDao().update(job.copy(status = next, updatedAt = System.currentTimeMillis())) }
-                        }) { Text(if (job.status == "CLOSED") "Closed" else "Move to ${next.replace("_", " ")}") }
+                        }) { Text(if (job.status == "CLOSED") stringResource(R.string.status_closed) else stringResource(R.string.move_to_status, when (next) { "IN_PROGRESS" -> stringResource(R.string.status_in_progress); "READY" -> stringResource(R.string.status_ready); else -> stringResource(R.string.status_closed) })) }
                         OutlinedButton(onClick = {
                             scope.launch {
                                 try {
                                     shareRepairJobReport(context, db, job)
-                                    message = "Customer report opened in Android share sheet."
+                                    message = context.getString(R.string.customer_report_share_opened)
                                 } catch (error: Exception) {
-                                    message = "Report export failed: ${error.localizedMessage ?: "unknown error"}"
+                                    message = context.getString(R.string.report_export_failed, error.localizedMessage ?: context.getString(R.string.unknown_error))
                                 }
                             }
                         }) { Text(auditText("Share report")) }
@@ -366,7 +366,7 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
                             }
                         }) { Text(auditText("Record customer acknowledgement")) }
                     } else {
-                        Text("Customer acknowledgement recorded: ${DateFormat.getDateTimeInstance().format(Date(job.acknowledgementAt))}")
+                        Text(stringResource(R.string.customer_acknowledgement_recorded, DateFormat.getDateTimeInstance().format(Date(job.acknowledgementAt))))
                     }
                     Text(auditText("Acknowledgement records receipt/confirmation only; it is not a legal certification."), style = MaterialTheme.typography.bodySmall)
                     TextButton(onClick = { scope.launch { db.repairRecordDao().deleteById(job.id) } }) { Text(auditText("Delete job record")) }
@@ -383,7 +383,7 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
                 scope.launch {
                     db.technicianNoteDao().insert(TechnicianNoteEntity(customerId = selectedCustomerId, deviceId = selectedDeviceId, note = noteText.trim()))
                     noteText = ""
-                    message = "Technician note saved and linked to the selected customer/device."
+                    message = context.getString(R.string.technician_note_saved)
                 }
             },
             modifier = Modifier.fillMaxWidth()
@@ -392,7 +392,7 @@ fun RepairShopWorkflowScreen(db: AuditDatabase, context: Context, navigate: (Str
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp)) {
                     Text(note.note)
-                    Text("Customer #${note.customerId ?: "—"} · Device #${note.deviceId ?: "—"} · ${DateFormat.getDateTimeInstance().format(Date(note.createdAt))}", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.note_customer_device_date, note.customerId?.toString() ?: "—", note.deviceId?.toString() ?: "—", DateFormat.getDateTimeInstance().format(Date(note.createdAt))), style = MaterialTheme.typography.bodySmall)
                     TextButton(onClick = { scope.launch { db.technicianNoteDao().deleteById(note.id) } }) { Text(auditText("Delete note")) }
                 }
             }
