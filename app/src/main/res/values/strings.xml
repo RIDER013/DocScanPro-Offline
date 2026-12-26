@@ -108,7 +108,6 @@
     <string name="edit_device_label">Edit device label</string>
     <string name="save_device">Save device details</string>
     <string name="delete_device_history">Delete this device and its history</string>
-    <string name="inspection_history">Inspection history</string>
     <string name="no_sessions_match">No inspection sessions match this filter.</string>
     <string name="shop_service">3. Service intake and repair jobs</string>
     <string name="job_title">Job title</string>
@@ -139,7 +138,6 @@
     <string name="delete_device_title">Delete device and linked records?</string>
     <string name="delete_device_body">This removes the device, its inspection sessions and test results, repair jobs and linked technician notes.</string>
     <string name="delete_device">Delete device</string>
-    <string name="cancel">Cancel</string>
     <string name="automated_checks">Automated checks</string>
     <string name="automated_checks_body">Battery charge level, charging state, internal storage and available sensor inventory.</string>
     <string name="guided_checks">Guided checks</string>

@@ -108,7 +108,6 @@
     <string name="edit_device_label">डिवाइस लेबल बदलें</string>
     <string name="save_device">डिवाइस विवरण सहेजें</string>
     <string name="delete_device_history">इस डिवाइस और इसका इतिहास हटाएं</string>
-    <string name="inspection_history">जांच इतिहास</string>
     <string name="no_sessions_match">इस फ़िल्टर से कोई जांच सत्र मेल नहीं खाता।</string>
     <string name="shop_service">3. सर्विस एंट्री और रिपेयर जॉब</string>
     <string name="job_title">जॉब का शीर्षक</string>
@@ -139,7 +138,6 @@
     <string name="delete_device_title">डिवाइस और जुड़े रिकॉर्ड हटाएं?</string>
     <string name="delete_device_body">इससे डिवाइस, उसके जांच सत्र, टेस्ट परिणाम, रिपेयर जॉब और जुड़े तकनीशियन नोट हट जाएंगे।</string>
     <string name="delete_device">डिवाइस हटाएं</string>
-    <string name="cancel">रद्द करें</string>
     <string name="automated_checks">स्वचालित जांच</string>
     <string name="automated_checks_body">बैटरी चार्ज स्तर, चार्जिंग स्थिति, आंतरिक स्टोरेज और उपलब्ध सेंसर सूची।</string>
     <string name="guided_checks">निर्देशित जांच</string>
