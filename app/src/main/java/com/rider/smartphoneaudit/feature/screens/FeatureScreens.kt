@@ -56,7 +56,7 @@ fun DashboardScreen(db: AuditDatabase, navigate: (String) -> Unit) {
     val sessions by db.inspectionDao().observeAll().collectAsState(initial = emptyList())
     val devices by db.deviceDao().observeAll().collectAsState(initial = emptyList())
     AuditPage(stringResource(R.string.dashboard_title), stringResource(R.string.dashboard_subtitle), navigate) {
-        AuditCard("This device", "${Build.MANUFACTURER} ${Build.MODEL}\nAndroid ${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT}")
+        AuditCard(stringResource(R.string.this_device), "${Build.MANUFACTURER} ${Build.MODEL}\nAndroid ${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT}")
         AuditCard(stringResource(R.string.inspection_history), stringResource(R.string.saved_sessions_profiles, sessions.size, devices.size))
         Button(onClick = { navigate("hardware_inspection") }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_hardware_inspection)) }
         Button(onClick = { navigate("device_passport") }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.open_device_passport)) }
@@ -68,7 +68,7 @@ fun DashboardScreen(db: AuditDatabase, navigate: (String) -> Unit) {
 
 @Composable
 fun CoreEnginesScreen(db: AuditDatabase, navigate: (String) -> Unit) {
-    AuditPage("Core Engines", "Shared rules keep every module honest and consistent.", navigate) {
+    AuditPage(stringResource(R.string.core_engines_title), stringResource(R.string.core_engines_subtitle), navigate) {
         listOf(
             "Capability Detection" to "Detects Android-exposed hardware and API support; absent hardware is unavailable, not failed.",
             "Test Reliability" to "Checks evidence source, status and confidence before accepting a result.",
@@ -87,7 +87,7 @@ fun HardwareInspectionScreen(db: AuditDatabase, context: Context, navigate: (Str
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf("No inspection started in this session.") }
     var running by remember { mutableStateOf(false) }
-    AuditPage("Hardware Inspection", "Run supported device readings and guided observations.", navigate) {
+    AuditPage(stringResource(R.string.hardware_title), stringResource(R.string.hardware_subtitle), navigate) {
         AuditCard("Automated checks", "Battery charge level, charging state, internal storage and available sensor inventory.")
         AuditCard("Guided checks", "Display visibility, speaker and physical controls require user observation. Camera, microphone and advanced touch diagnostics are available below.")
         CameraMicrophoneDiagnostics(context)
@@ -167,7 +167,7 @@ fun SmartIntelligenceScreen(db: AuditDatabase, navigate: (String) -> Unit) {
     val sessions by db.inspectionDao().observeAll().collectAsState(initial = emptyList())
     var selected by remember { mutableLongStateOf(0L) }
     val results by db.auditTestRecordDao().observeForInspection(selected).collectAsState(initial = emptyList())
-    AuditPage("RIDER Smart Intelligence", "Offline, rules-based explanations from recorded evidence.", navigate) {
+    AuditPage(stringResource(R.string.intelligence_title), stringResource(R.string.intelligence_subtitle), navigate) {
         if (sessions.isEmpty()) Text("Run an inspection to create evidence-backed insights.")
         sessions.forEach { session ->
             OutlinedButton(onClick = { selected = session.id }, modifier = Modifier.fillMaxWidth()) { Text("Session #${session.id} · ${session.title}") }
@@ -182,7 +182,7 @@ fun DevicePassportScreen(db: AuditDatabase, context: Context, navigate: (String)
     val sessions by db.inspectionDao().observeAll().collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf("Choose an inspection to create a local PDF report.") }
-    AuditPage("RIDER Device Passport", "Preview and share a timestamped record of checks performed.", navigate) {
+    AuditPage(stringResource(R.string.passport_title), stringResource(R.string.passport_subtitle), navigate) {
         sessions.forEach { session ->
             AuditCard("Inspection #${session.id}", "${session.title} · ${if (session.isCompleted) "Complete" else "In progress"}") {
                 Button(onClick = {
@@ -237,7 +237,7 @@ fun RepairIntelligenceScreen(db: AuditDatabase, navigate: (String) -> Unit) {
     var report by remember { mutableStateOf<List<ComparisonItem>>(emptyList()) }
     var message by remember { mutableStateOf("Select a device with at least two inspection sessions.") }
     val scope = rememberCoroutineScope()
-    AuditPage("Repair Intelligence", "Compare recorded inspection evidence; differences do not prove repair causation.", navigate) {
+    AuditPage(stringResource(R.string.repair_intelligence_title), stringResource(R.string.repair_intelligence_subtitle), navigate) {
         sessions.map { it.deviceId }.distinct().forEach { deviceId ->
             OutlinedButton(onClick = {
                 scope.launch {
@@ -293,10 +293,10 @@ fun SettingsQualityScreen(db: AuditDatabase, repository: SettingsRepository, con
         SettingToggle(stringResource(R.string.sound_feedback), settings.soundEnabled) { scope.launch { repository.setSound(it) } }
         SettingToggle(stringResource(R.string.haptic_feedback), settings.hapticsEnabled) { scope.launch { repository.setHaptics(it) } }
         SettingToggle(stringResource(R.string.offline_preference), settings.offlineMode) { scope.launch { repository.setOffline(it) } }
-        AuditCard("Privacy", "Camera and microphone permissions are requested only when their guided hardware tests are started. No account or cloud service is required for local inspection and shop records.")
-        AuditCard("Data management", "Customer, device, inspection and repair records are stored locally in Room. Use the backup controls below to export, merge or replace records.")
+        AuditCard(stringResource(R.string.privacy_title), stringResource(R.string.privacy_body))
+        AuditCard(stringResource(R.string.data_management), stringResource(R.string.data_management_body))
         LocalBackupControls(db, context)
-        Text("Release acceptance checklist", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.release_checklist), style = MaterialTheme.typography.titleLarge)
         listOf(
             "Functional checks reviewed on physical devices",
             "Permission denial and unsupported hardware paths verified",
@@ -306,7 +306,7 @@ fun SettingsQualityScreen(db: AuditDatabase, repository: SettingsRepository, con
             "API 24+ device matrix tested",
             "Privacy and offline network behaviour independently verified"
         ).forEach { item -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Text("□"); Text(item) } }
-        Text("Release readiness: NOT VERIFIED. Checklist items require actual device and security testing.", color = MaterialTheme.colorScheme.error)
+        Text(stringResource(R.string.release_not_verified), color = MaterialTheme.colorScheme.error)
     }
 }
 

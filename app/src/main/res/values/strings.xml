@@ -34,4 +34,23 @@
     <string name="data_management">Data management</string>
     <string name="release_checklist">Release acceptance checklist</string>
     <string name="release_not_verified">Release readiness: NOT VERIFIED. Checklist items require actual device and security testing.</string>
+    <string name="core_engines_title">Core Engines</string>
+    <string name="core_engines_subtitle">Shared rules keep every module honest and consistent.</string>
+    <string name="hardware_title">Hardware Inspection</string>
+    <string name="hardware_subtitle">Run supported device readings and guided observations.</string>
+    <string name="intelligence_title">RIDER Smart Intelligence</string>
+    <string name="intelligence_subtitle">Offline, rules-based explanations from recorded evidence.</string>
+    <string name="passport_title">RIDER Device Passport</string>
+    <string name="passport_subtitle">Preview and share a timestamped record of checks performed.</string>
+    <string name="repair_intelligence_title">Repair Intelligence</string>
+    <string name="repair_intelligence_subtitle">Compare recorded inspection evidence; differences do not prove repair causation.</string>
+    <string name="privacy_body">Camera and microphone permissions are requested only when their guided hardware tests are started. No account or cloud service is required for local inspection and shop records.</string>
+    <string name="data_management_body">Customer, device, inspection and repair records are stored locally in Room. Use the backup controls below to export, merge or replace records.</string>
+    <string name="checklist_functional">Functional checks reviewed on physical devices</string>
+    <string name="checklist_permissions">Permission denial and unsupported hardware paths verified</string>
+    <string name="checklist_backup">Database backup/restore and deletion validated</string>
+    <string name="checklist_pdf">PDF export and sharing reviewed</string>
+    <string name="checklist_accessibility">Accessibility and screen-reader checks completed</string>
+    <string name="checklist_api">API 24+ device matrix tested</string>
+    <string name="checklist_privacy">Privacy and offline network behaviour independently verified</string>
 </resources>

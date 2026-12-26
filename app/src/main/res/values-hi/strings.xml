@@ -34,4 +34,23 @@
     <string name="data_management">डेटा प्रबंधन</string>
     <string name="release_checklist">रिलीज़ स्वीकृति जांच सूची</string>
     <string name="release_not_verified">रिलीज़ तैयारी: सत्यापित नहीं। सूची के लिए वास्तविक डिवाइस और सुरक्षा परीक्षण आवश्यक हैं।</string>
+    <string name="core_engines_title">मुख्य इंजन</string>
+    <string name="core_engines_subtitle">साझा नियम हर मॉड्यूल को भरोसेमंद और एकसमान रखते हैं।</string>
+    <string name="hardware_title">हार्डवेयर जांच</string>
+    <string name="hardware_subtitle">समर्थित डिवाइस रीडिंग और निर्देशित जांच चलाएं।</string>
+    <string name="intelligence_title">RIDER स्मार्ट इंटेलिजेंस</string>
+    <string name="intelligence_subtitle">रिकॉर्ड किए गए साक्ष्य पर आधारित ऑफलाइन नियमों की व्याख्या।</string>
+    <string name="passport_title">RIDER डिवाइस पासपोर्ट</string>
+    <string name="passport_subtitle">की गई जांच का समय सहित रिकॉर्ड देखें और साझा करें।</string>
+    <string name="repair_intelligence_title">रिपेयर इंटेलिजेंस</string>
+    <string name="repair_intelligence_subtitle">रिकॉर्ड की गई जांच की तुलना करें; अंतर से मरम्मत का कारण सिद्ध नहीं होता।</string>
+    <string name="privacy_body">कैमरा और माइक्रोफोन की अनुमति केवल संबंधित निर्देशित जांच शुरू करने पर मांगी जाती है। स्थानीय जांच और दुकान के रिकॉर्ड के लिए खाते या क्लाउड सेवा की आवश्यकता नहीं है।</string>
+    <string name="data_management_body">ग्राहक, डिवाइस, जांच और मरम्मत रिकॉर्ड Room में स्थानीय रूप से रखे जाते हैं। नीचे दिए बैकअप नियंत्रण से डेटा निर्यात, मर्ज या बदलें।</string>
+    <string name="checklist_functional">वास्तविक डिवाइस पर कार्यात्मक जांच की समीक्षा</string>
+    <string name="checklist_permissions">अनुमति अस्वीकृति और अनुपलब्ध हार्डवेयर की जांच</string>
+    <string name="checklist_backup">डेटाबेस बैकअप/रिस्टोर और हटाने की जांच</string>
+    <string name="checklist_pdf">PDF निर्यात और साझा करने की समीक्षा</string>
+    <string name="checklist_accessibility">एक्सेसिबिलिटी और स्क्रीन रीडर जांच</string>
+    <string name="checklist_api">API 24+ डिवाइस मैट्रिक्स परीक्षण</string>
+    <string name="checklist_privacy">गोपनीयता और ऑफलाइन नेटवर्क व्यवहार की स्वतंत्र जांच</string>
 </resources>
