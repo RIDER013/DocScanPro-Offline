@@ -70,8 +70,8 @@ fun AdditionalHardwareDiagnostics(context: Context) {
     var torchOn by remember { mutableStateOf(false) }
     var torchMessage by remember { mutableStateOf(context.getString(R.string.torch_not_tested)) }
 
-    DisposableEffect(torchOn, flashCameraId) {
-        if (flashCameraId != null) {
+    DisposableEffect(torchOn, flashCameraId, cameraGranted) {
+        if (flashCameraId != null && cameraGranted) {
             try {
                 cameraManager.setTorchMode(flashCameraId, torchOn)
                 torchMessage = context.getString(if (torchOn) R.string.torch_on else R.string.torch_off)
@@ -180,8 +180,7 @@ fun AdditionalHardwareDiagnostics(context: Context) {
                         vibrationMessage = context.getString(R.string.vibration_unavailable)
                     } else {
                         try {
-                            if (Build.VERSION.SDK_INT >= 26) vibrator.vibrate(VibrationEffect.createOneShot(300, VibrationEffect.DEFAULT_AMPLITUDE))
-                            else @Suppress("DEPRECATION") vibrator.vibrate(300)
+                            triggerVibration(vibrator)
                             vibrationMessage = context.getString(R.string.vibration_triggered_confirm)
                         } catch (_: Exception) {
                             vibrationMessage = context.getString(R.string.vibration_unavailable)
@@ -227,5 +226,14 @@ fun AdditionalHardwareDiagnostics(context: Context) {
                 Text(stringResource(R.string.sensor_test_limitation), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+    }
+}
+
+@Suppress("DEPRECATION")
+private fun triggerVibration(vibrator: Vibrator) {
+    if (Build.VERSION.SDK_INT >= 26) {
+        vibrator.vibrate(VibrationEffect.createOneShot(300, VibrationEffect.DEFAULT_AMPLITUDE))
+    } else {
+        vibrator.vibrate(300L)
     }
 }
