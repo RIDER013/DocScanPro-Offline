@@ -15,7 +15,6 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.view.KeyEvent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.focusable
@@ -42,8 +41,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.nativeKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalContext
@@ -199,9 +198,9 @@ fun AdditionalHardwareDiagnostics(context: Context) {
                     onClick = { focusRequester.requestFocus(); volumeMessage = context.getString(R.string.press_volume_buttons_now) },
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester).onPreviewKeyEvent { event ->
                         if (event.type == KeyEventType.KeyDown) {
-                            when (event.nativeKeyEvent.keyCode) {
-                                KeyEvent.KEYCODE_VOLUME_UP -> { volumeMessage = context.getString(R.string.volume_up_detected); true }
-                                KeyEvent.KEYCODE_VOLUME_DOWN -> { volumeMessage = context.getString(R.string.volume_down_detected); true }
+                            when (event.key) {
+                                Key.VolumeUp -> { volumeMessage = context.getString(R.string.volume_up_detected); true }
+                                Key.VolumeDown -> { volumeMessage = context.getString(R.string.volume_down_detected); true }
                                 else -> false
                             }
                         } else false
