@@ -74,7 +74,7 @@
     <string name="touch_here">Touch here</string>
     <string name="reset_touch">Reset touch test</string>
     <string name="backup_title">Local backup &amp; restore</string>
-    <string name="backup_intro">Export uses Android's file picker. No cloud account or storage permission is required. Backup files include customer contact details; store them securely.</string>
+    <string name="backup_intro">"Export uses Android's file picker. No cloud account or storage permission is required. Backup files include customer contact details; store them securely."</string>
     <string name="restore_behaviour">Restore behaviour</string>
     <string name="merge">Merge</string>
     <string name="merge_description">Add backup records alongside current data; IDs and links are remapped.</string>
@@ -172,7 +172,7 @@
     <string name="status_not_tested">Not tested</string>
     <string name="value_not_supplied">not supplied</string>
     <string name="explain_measured">Android reported this value: %1$s %2$s. %3$s</string>
-    <string name="explain_guided">This result depends on the user's observation. %1$s</string>
+    <string name="explain_guided">"This result depends on the user's observation. %1$s"</string>
     <string name="explain_inconclusive">The check could not reach a reliable conclusion. %1$s</string>
     <string name="explain_unavailable">This check is not available on this device or through the current Android API.</string>
     <string name="explain_not_tested">This check has not been completed.</string>
