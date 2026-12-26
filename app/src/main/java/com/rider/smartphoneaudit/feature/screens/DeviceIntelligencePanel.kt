@@ -68,10 +68,8 @@ fun DeviceIntelligencePanel(context: Context) {
     val temperature = if (temperatureValue >= 0) String.format("%.1f °C", temperatureValue / 10f) else stringResource(R.string.value_unavailable)
     val voltageValue = battery?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1) ?: -1
     val voltage = if (voltageValue >= 0) voltageValue.toString() + " mV" else stringResource(R.string.value_unavailable)
-    val cycles = if (Build.VERSION.SDK_INT >= 34) {
-        val count = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CYCLE_COUNT)
-        if (count >= 0) count.toString() else stringResource(R.string.value_unavailable)
-    } else stringResource(R.string.value_unavailable)
+    // Android has no public, portable battery-cycle-count property; do not invent one.
+    val cycles = stringResource(R.string.value_unavailable)
     val chargingSource = when (battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)) {
         BatteryManager.BATTERY_PLUGGED_AC -> stringResource(R.string.charge_source_ac)
         BatteryManager.BATTERY_PLUGGED_USB -> stringResource(R.string.charge_source_usb)
