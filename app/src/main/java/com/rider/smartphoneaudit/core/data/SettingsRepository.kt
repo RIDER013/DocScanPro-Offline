@@ -27,15 +27,11 @@ data class AppSettings(
 
 class SettingsRepository(private val context: Context) {
     val settings: Flow<AppSettings> = context.auditSettings.data
-        .catch { error ->
-            if (error is IOException) emit(emptyPreferences()) else throw error
-        }
+        .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
         .map { p ->
             AppSettings(
-                language = p[stringPreferencesKey("language")]
-                    ?.takeIf { it in setOf("SYSTEM", "ENGLISH", "HINDI") } ?: "SYSTEM",
-                theme = p[stringPreferencesKey("theme")]
-                    ?.takeIf { it in setOf("SYSTEM", "LIGHT", "DARK") } ?: "DARK",
+                language = p[stringPreferencesKey("language")]?.takeIf { it in setOf("SYSTEM", "ENGLISH", "HINDI", "MARATHI") } ?: "SYSTEM",
+                theme = p[stringPreferencesKey("theme")]?.takeIf { it in setOf("SYSTEM", "LIGHT", "DARK") } ?: "DARK",
                 soundEnabled = p[booleanPreferencesKey("sound")] ?: true,
                 hapticsEnabled = p[booleanPreferencesKey("haptics")] ?: true,
                 offlineMode = p[booleanPreferencesKey("offline")] ?: true

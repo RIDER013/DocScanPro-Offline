@@ -28,20 +28,18 @@ class MainActivity : AppCompatActivity() {
                 val languageTag = when (settings.language) {
                     "ENGLISH" -> "en"
                     "HINDI" -> "hi"
+                    "MARATHI" -> "mr"
                     else -> ""
                 }
-                val requested = if (languageTag.isBlank()) {
-                    LocaleListCompat.getEmptyLocaleList()
-                } else {
-                    LocaleListCompat.forLanguageTags(languageTag)
-                }
+                val requested = if (languageTag.isBlank()) LocaleListCompat.getEmptyLocaleList()
+                    else LocaleListCompat.forLanguageTags(languageTag)
                 if (AppCompatDelegate.getApplicationLocales().toLanguageTags() != requested.toLanguageTags()) {
                     AppCompatDelegate.setApplicationLocales(requested)
                 }
             }
 
             SmartphoneAuditTheme(themeMode = settings.theme) {
-                AppNavGraph(screens = screens)
+                AppNavGraph(screens = screens, settingsRepository = settingsRepository, database = app.database)
             }
         }
     }

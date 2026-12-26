@@ -508,5 +508,6 @@
     <string name="shop_no_saved_technicians">अभी कोई तकनीशियन नाम सहेजा नहीं गया</string>
     <string name="job_intake_date">इंटेक बनाया गया: %1$s</string>
 
+    <string name="language_marathi">मराठी</string>
     <string name="navigation_screen_unavailable">यह अनुभाग अभी उपलब्ध नहीं है। डैशबोर्ड पर लौटें।</string>
 </resources>

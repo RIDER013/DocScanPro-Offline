@@ -264,11 +264,12 @@ fun SettingsQualityScreen(db: AuditDatabase, repository: SettingsRepository, con
     AuditPage(stringResource(R.string.settings_title), stringResource(R.string.settings_subtitle), navigate) {
         Text(stringResource(R.string.language), style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("SYSTEM", "ENGLISH", "HINDI").forEach { value ->
+            listOf("SYSTEM", "ENGLISH", "HINDI", "MARATHI").forEach { value ->
                 val label = when (value) {
                     "SYSTEM" -> stringResource(R.string.language_system)
                     "ENGLISH" -> stringResource(R.string.language_english)
-                    else -> stringResource(R.string.language_hindi)
+                    "HINDI" -> stringResource(R.string.language_hindi)
+                    else -> stringResource(R.string.language_marathi)
                 }
                 FilterChip(selected = settings.language == value, onClick = { scope.launch { repository.setLanguage(value) } }, label = { Text(label) })
             }
