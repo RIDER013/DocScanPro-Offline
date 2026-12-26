@@ -380,4 +380,12 @@
     <string name="no_supported_sensors">समर्थित मोशन/लाइट सेंसर उपलब्ध नहीं हैं।</string>
     <string name="waiting_for_sensor_data">लाइव रीडिंग की प्रतीक्षा…</string>
     <string name="sensor_test_limitation">लाइव रीडिंग केवल सेंसर प्रतिक्रिया दिखाती है; यह सटीकता कैलिब्रेट या प्रमाणित नहीं करती।</string>
+
+    <string name="dashboard_evidence_summary">नोंदवलेल्या तपासणीचा सारांश</string>
+    <string name="dashboard_evidence_counts">मोजलेले: %1$d · मार्गदर्शित: %2$d · अनिर्णित: %3$d · अनुपलब्ध: %4$d · तपासले नाही: %5$d</string>
+    <string name="dashboard_recorded_progress">नोंदवलेल्या तपासण्यांची पूर्णता</string>
+    <string name="dashboard_completion">%2$d लागू नोंदवलेल्या तपासण्यांपैकी %1$d प्रयत्न केले (%3$d%%). हा आकडा फक्त जतन केलेल्या तपासण्यांवर आधारित आहे; प्रत्येक संभाव्य डिव्हाइस तपासणीवर नाही.</string>
+    <string name="dashboard_incomplete_sessions">%1$d तपासणी सत्र(े) अजून अपूर्ण आहेत.</string>
+    <string name="dashboard_compare_sessions">तपासणी सत्रांची तुलना करा</string>
+
 </resources>

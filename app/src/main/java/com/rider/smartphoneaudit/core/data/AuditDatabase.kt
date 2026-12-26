@@ -135,6 +135,7 @@ interface AuditTestRecordDao {
     @Query("SELECT * FROM audit_test_records WHERE inspectionId = :inspectionId ORDER BY timestamp") fun observeForInspection(inspectionId: Long): Flow<List<AuditTestRecordEntity>>
     @Query("SELECT * FROM audit_test_records WHERE inspectionId = :inspectionId ORDER BY timestamp") suspend fun getForInspection(inspectionId: Long): List<AuditTestRecordEntity>
     @Query("SELECT * FROM audit_test_records") suspend fun getAll(): List<AuditTestRecordEntity>
+    @Query("SELECT * FROM audit_test_records ORDER BY timestamp DESC") fun observeAll(): Flow<List<AuditTestRecordEntity>>
     @Query("DELETE FROM audit_test_records WHERE inspectionId = :inspectionId") suspend fun deleteForInspection(inspectionId: Long)
     @Query("DELETE FROM audit_test_records") suspend fun deleteAll()
 }

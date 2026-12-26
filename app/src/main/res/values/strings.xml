@@ -380,4 +380,12 @@
     <string name="no_supported_sensors">No supported motion/light sensors are exposed.</string>
     <string name="waiting_for_sensor_data">Waiting for a live reading…</string>
     <string name="sensor_test_limitation">Live readings show sensor response only; they do not calibrate or certify sensor accuracy.</string>
+
+    <string name="dashboard_evidence_summary">Recorded evidence summary</string>
+    <string name="dashboard_evidence_counts">Measured: %1$d · Guided: %2$d · Inconclusive: %3$d · Unavailable: %4$d · Not tested: %5$d</string>
+    <string name="dashboard_recorded_progress">Recorded check completion</string>
+    <string name="dashboard_completion">%1$d of %2$d applicable saved checks attempted (%3$d%%). This is based only on recorded checks, not every possible device test.</string>
+    <string name="dashboard_incomplete_sessions">%1$d inspection session(s) are still incomplete.</string>
+    <string name="dashboard_compare_sessions">Compare inspection sessions</string>
+
 </resources>

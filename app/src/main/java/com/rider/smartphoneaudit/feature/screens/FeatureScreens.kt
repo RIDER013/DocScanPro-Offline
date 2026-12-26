@@ -56,11 +56,27 @@ private fun AuditCard(title: String, body: String, trailing: (@Composable () -> 
 fun DashboardScreen(db: AuditDatabase, navigate: (String) -> Unit) {
     val sessions by db.inspectionDao().observeAll().collectAsState(initial = emptyList())
     val devices by db.deviceDao().observeAll().collectAsState(initial = emptyList())
+    val records by db.auditTestRecordDao().observeAll().collectAsState(initial = emptyList())
+    val measured = records.count { it.status == "MEASURED" }
+    val guided = records.count { it.status == "GUIDED" }
+    val inconclusive = records.count { it.status == "INCONCLUSIVE" }
+    val unavailable = records.count { it.status == "UNAVAILABLE" }
+    val notTested = records.count { it.status == "NOT_TESTED" }
+    val applicable = records.count { it.status != "UNAVAILABLE" }
+    val attempted = records.count { it.status != "UNAVAILABLE" && it.status != "NOT_TESTED" }
+    val completion = if (applicable == 0) 0 else (attempted * 100 / applicable)
+    val incompleteSessions = sessions.count { !it.isCompleted }
     AuditPage(stringResource(R.string.dashboard_title), stringResource(R.string.dashboard_subtitle), navigate) {
         AuditCard(stringResource(R.string.this_device), "${Build.MANUFACTURER} ${Build.MODEL}\nAndroid ${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT}")
         AuditCard(stringResource(R.string.inspection_history), stringResource(R.string.saved_sessions_profiles, sessions.size, devices.size))
+        AuditCard(stringResource(R.string.dashboard_evidence_summary), stringResource(R.string.dashboard_evidence_counts, measured, guided, inconclusive, unavailable, notTested))
+        AuditCard(stringResource(R.string.dashboard_recorded_progress), stringResource(R.string.dashboard_completion, attempted, applicable, completion))
+        if (incompleteSessions > 0) {
+            Text(stringResource(R.string.dashboard_incomplete_sessions, incompleteSessions), color = MaterialTheme.colorScheme.error)
+        }
         Button(onClick = { navigate("hardware_inspection") }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.start_hardware_inspection)) }
         Button(onClick = { navigate("device_passport") }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.open_device_passport)) }
+        Button(onClick = { navigate("repair_intelligence") }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.dashboard_compare_sessions)) }
         Text(stringResource(R.string.recent_inspections), style = MaterialTheme.typography.titleLarge)
         sessions.take(5).forEach { session ->
             val state = if (session.isCompleted) stringResource(R.string.completed) else stringResource(R.string.in_progress)
