@@ -1,5 +1,7 @@
 package com.rider.smartphoneaudit.feature.screens
 
+import com.rider.smartphoneaudit.R
+
 import android.content.Context
 import android.content.Intent
 import android.graphics.Paint
@@ -11,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
